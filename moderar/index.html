@@ -56,7 +56,7 @@ function desenhar(){ var L=$('lista');L.innerHTML='';
     a.appendChild(x);c.appendChild(a);L.appendChild(c)});
 }
 function alertaErro(e){$('cont').textContent=(e&&e.message)||'Erro. Tente de novo.'}
-function entrar(s){senha=s;$('erroLogin').textContent='Conferindo…';
+function entrar(s){s=String(s||'').trim();senha=s;$('erroLogin').textContent='Conferindo…';
   carregar().then(function(){try{localStorage.setItem('mod_senha',s)}catch(e){};$('login').style.display='none';$('painel').style.display='block'})
   .catch(function(e){$('erroLogin').textContent=(e&&e.message)||'Não foi possível entrar.';try{localStorage.removeItem('mod_senha')}catch(x){}})}
 $('entrar').onclick=function(){entrar($('senha').value)};
