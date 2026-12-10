@@ -916,6 +916,7 @@
     </div>
     <div class="cam-grupo">De Natal</div>
     <div class="cam-filtros" id="camNatal" role="group" aria-label="Filtros de Natal">
+      <button type="button" data-f="arvore">🎄 Árvore DGMCG e Noel</button>
       <button type="button" data-f="boneco">⛄ Abraço do Boneco de Neve</button>
       <button type="button" data-f="sus" aria-pressed="true">🎅 Abraço do SUS</button>
       <button type="button" data-f="quebranozes">✉️ Carteiro quebra‑nozes</button>
@@ -991,6 +992,7 @@
   var sus = new Image(); sus.src = '../assets/sus.png';
   var nozes = new Image(); nozes.src = 'arte/globo.jpg';
   var boneco = new Image(); boneco.src = 'arte/boneco_neve.webp';
+  var arvoreNoel = new Image(); arvoreNoel.src = 'arte/arvore_noel.webp';
   var GOLD = '#E8BE5C', CREME = '#FFF6D6';
 
   function sorteio(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1162,6 +1164,19 @@
     }
     selo();
   };
+  FX.arvore = function (t) {
+    if (arvoreNoel.complete && arvoreNoel.naturalWidth) {
+      var h = H * 0.74, w = h * arvoreNoel.naturalWidth / arvoreNoel.naturalHeight;
+      var x = ladoDir ? W - w - 10 : 10, y = H - h - 40;   // não espelha, para o DGMCG não sair invertido
+      g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 30; g.drawImage(arvoreNoel, x, y, w, h); g.restore();
+      // luzinhas da árvore piscando
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (var k = 0; k < 26; k++) { var b = brilhos[k], px = x + w * (0.25 + 0.55 * b.t), py = y + h * (0.3 + 0.55 * ((b.y / H))), a = Math.max(0, Math.sin(t * 3 + b.f)) * 0.7;
+        g.fillStyle = 'rgba(255,220,130,' + a + ')'; g.shadowColor = '#FFD66B'; g.shadowBlur = 18; g.beginPath(); g.arc(px, py, 4, 0, 7); g.fill(); }
+      g.restore();
+    }
+    brilhosLeves(t, 25); selo();
+  };
   FX.neveLeve = function (t) {
     g.fillStyle = 'rgba(255,255,255,.85)';
     for (var k = 0; k < 60; k++) { var f = flocos[k], y = (f.y + t * f.v * 0.6) % (H + 40) - 20, x = f.x + Math.sin(t * 0.8 + f.d) * 14; g.beginPath(); g.arc(x, y, f.r * 0.55, 0, 7); g.fill(); }
@@ -1254,7 +1269,7 @@
   var bts = document.querySelectorAll('.cam-filtros button');
   bts.forEach(function (b) { b.onclick = function () {
     bts.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); filtro = b.dataset.f;
-    $('camLado').style.visibility = (filtro === 'sus' || filtro === 'quebranozes' || filtro === 'boneco') ? 'visible' : 'hidden';
+    $('camLado').style.visibility = (filtro === 'sus' || filtro === 'quebranozes' || filtro === 'boneco' || filtro === 'arvore') ? 'visible' : 'hidden';
   }; });
   function tira() {
     $('camFlash').style.opacity = 0.9; setTimeout(function () { $('camFlash').style.opacity = 0; }, 120);
