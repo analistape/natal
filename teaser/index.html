@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O quebra-nozes foi ler os recados… — Mural de Natal DGMCG</title>
+<meta name="description" content="Assista ao vídeo e deixe o seu recado no Mural de Natal da DGMCG.">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="O quebra-nozes foi ler os recados…">
+<meta property="og:description" content="Assista e deixe o seu recado no Mural de Natal da DGMCG ✨">
+<meta property="og:url" content="https://analistape.github.io/natal/teaser/">
+<meta property="og:image" content="https://analistape.github.io/natal/teaser/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:video" content="https://analistape.github.io/natal/teaser/teaser.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1080">
+<meta property="og:video:height" content="1920">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3E4721">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--oliva:#3E4721;--creme:#FBF7EE;--vermelho:#B3121F;--ouro:#E8BE5C}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#55602F,#283015 75%);color:var(--creme);font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 16px 34px}
+  .selo{font-size:13px;letter-spacing:.2em;color:var(--ouro);font-weight:600;margin:6px 0 14px}
+  .tela{position:relative;width:100%;max-width:400px;aspect-ratio:9/16;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 2px rgba(232,190,92,.35)}
+  video{width:100%;height:100%;object-fit:cover;display:block;background:#1d2410}
+  .som{position:absolute;right:12px;bottom:12px;border:0;border-radius:999px;padding:10px 14px;background:rgba(0,0,0,.55);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;display:none}
+  .acoes{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;margin-top:20px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:14px;border:0;font:600 17px Inter,sans-serif;text-decoration:none;cursor:pointer}
+  .pri{background:var(--vermelho);color:#fff;box-shadow:0 8px 22px rgba(179,18,31,.35)}
+  .sec{background:transparent;color:var(--creme);border:1.5px solid rgba(251,247,238,.5)}
+  .zap{background:#1F8F4E;color:#fff}
+  .btn svg{width:22px;height:22px}
+  .dica{font-size:13px;color:#CFC8B0;text-align:center;margin:14px 0 0;line-height:1.5;max-width:400px}
+  .ok{font-size:14px;color:var(--ouro);text-align:center;min-height:20px;margin:0}
+</style>
+</head>
+<body>
+  <div class="selo">MURAL DE NATAL · DGMCG</div>
+  <div class="tela">
+    <video id="v" src="teaser.mp4" poster="capa.jpg" playsinline autoplay muted loop preload="auto"></video>
+    <button class="som" id="som" type="button">🔊 Ativar som</button>
+  </div>
+
+  <div class="acoes">
+    <a class="btn pri" href="../mural/#escrever">✉️ Deixar o meu recado</a>
+    <button class="btn zap" id="zap" type="button">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
+      Enviar no WhatsApp
+    </button>
+    <button class="btn sec" id="partilhar" type="button">Compartilhar o vídeo (Instagram, Status…)</button>
+    <a class="btn sec" href="teaser.mp4" download="Mural_de_Natal_DGMCG.mp4">Baixar o vídeo</a>
+    <p class="ok" id="ok"></p>
+  </div>
+  <p class="dica">Toque no vídeo para ouvir com som. Para postar no Instagram, use “Compartilhar o vídeo” ou baixe e publique da galeria.</p>
+
+<script>
+(function(){
+  var v=document.getElementById('v'),som=document.getElementById('som'),ok=document.getElementById('ok');
+  var LINK='https://analistape.github.io/natal/teaser/';
+  var TEXTO='O quebra-nozes foi ler os recados do Mural de Natal da DGMCG 🎄✨ Assista e deixe o seu: ';
+  function ligaSom(){v.muted=false;v.currentTime=0;v.play().catch(function(){});som.style.display='none'}
+  v.addEventListener('playing',function(){if(v.muted)som.style.display='block'});
+  som.onclick=ligaSom; v.onclick=function(){if(v.muted)ligaSom();else if(v.paused)v.play();else v.pause()};
+  document.getElementById('zap').onclick=function(){location.href='https://wa.me/?text='+encodeURIComponent(TEXTO+LINK)};
+  document.getElementById('partilhar').onclick=function(){
+    var b=this;b.disabled=true;ok.textContent='Preparando o vídeo…';
+    fetch('teaser.mp4').then(function(r){return r.blob()}).then(function(bl){
+      var f=new File([bl],'Mural_de_Natal_DGMCG.mp4',{type:'video/mp4'});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:TEXTO+LINK}).then(function(){ok.textContent=''});
+      if(navigator.share)return navigator.share({title:'Mural de Natal DGMCG',text:TEXTO,url:LINK}).then(function(){ok.textContent=''});
+      var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='Mural_de_Natal_DGMCG.mp4';document.body.appendChild(a);a.click();a.remove();ok.textContent='Vídeo baixado. Publique a partir da sua galeria.';
+    }).catch(function(){ok.textContent=''}).then(function(){b.disabled=false});
+  };
+})();
+</script>
+</body>
+</html>
