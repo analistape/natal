@@ -52,6 +52,36 @@
   .tema-vermelho .para,.tema-verde .para,.tema-noite .para{color:#FFE7A0}
   .tema-vermelho .de,.tema-verde .de,.tema-noite .de{color:rgba(255,255,255,.8)}
   .tema-vermelho .pino{background:#FFF}
+
+  /* ===== Festão da Will ===== */
+  .tema-festao{background:radial-gradient(circle at 20% 30%,rgba(255,215,120,.18) 0 1px,transparent 1.5px) 0 0/22px 22px,radial-gradient(circle at 70% 60%,rgba(255,235,180,.14) 0 1px,transparent 1.5px) 0 0/31px 31px,linear-gradient(160deg,#7A1024 0%,#4E0A18 60%,#3A0712 100%) !important;color:#FFF7E6 !important;padding-top:70px !important;overflow:hidden}
+  .tema-festao{position:relative}
+  .tema-festao .pino{display:none}
+  .tema-festao .para{color:#F6D27A}
+  .tema-festao .de{color:#FFF1D6}
+  .tema-festao .setor{color:rgba(255,236,200,.7)}
+  .tema-festao .btn-partilha{background:rgba(255,255,255,.14)}
+  .tema-festao .msg{text-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .festao{position:absolute;left:-6px;right:-6px;top:-4px;height:74px;pointer-events:none}
+  .festao svg{width:100%;height:100%;overflow:visible}
+  .festao .fios line{stroke-linecap:round}
+  .festao .fios{animation:balancaFestao 4.5s ease-in-out infinite;transform-origin:50% 0}
+  @keyframes balancaFestao{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(1.5px) scaleY(1.04)}}
+  .festao .reflexo{animation:reflexoFestao 3.2s linear infinite}
+  @keyframes reflexoFestao{0%{transform:translateX(-120px)}100%{transform:translateX(420px)}}
+  .festao .bola{transform-box:fill-box;transform-origin:50% 0;animation:bolaBalanca 2.6s ease-in-out infinite}
+  .festao .bola.b2{animation-delay:-1.3s;animation-duration:3.1s}
+  @keyframes bolaBalanca{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+  .festao .cintila{animation:cintila 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes cintila{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+  .festao .entra{stroke-dasharray:1;stroke-dashoffset:1;animation:desenrola 1.4s ease forwards}
+  @keyframes desenrola{to{stroke-dashoffset:0}}
+  .etiqueta-will{position:absolute;left:50%;top:30px;margin-left:-58px;font:700 10px Inter,sans-serif;letter-spacing:.14em;color:#4E0A18;background:linear-gradient(135deg,#FBE3A0,#D9A520);padding:4px 9px 4px 12px;border-radius:3px 10px 10px 3px;transform:rotate(-3deg);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+  .etiqueta-will:before{content:"";position:absolute;left:4px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#4E0A18}
+  .chuva-festao{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+  .chuva-festao i{position:absolute;top:-10px;width:3px;height:9px;border-radius:1px;opacity:0;animation:caiFestao 2.4s ease-in forwards}
+  @keyframes caiFestao{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(260px) rotate(540deg)}}
+  @media (prefers-reduced-motion: reduce){.festao .fios,.festao .reflexo,.festao .bola,.festao .cintila,.chuva-festao i{animation:none}.festao .entra{stroke-dashoffset:0;animation:none}.festao .cintila{opacity:.8}}
   /* modo TV: um recado por vez, grande */
   .tv{max-width:1300px;margin:30px auto 0;padding:0 30px 30px;min-height:60vh;display:flex;align-items:center}
   .destaque{display:flex;gap:40px;align-items:center;background:var(--creme);color:var(--tinta);border-radius:24px;padding:36px;width:100%;box-shadow:0 0 60px 8px rgba(255,214,102,.35);animation:surge 1s ease}
@@ -227,6 +257,7 @@
           <button type="button" data-tema="vermelho" aria-pressed="false"><i style="background:#B3121F"></i>Vermelho</button>
           <button type="button" data-tema="verde" aria-pressed="false"><i style="background:#2F5D3A"></i>Pinheiro</button>
           <button type="button" data-tema="noite" aria-pressed="false"><i style="background:#14213D"></i>Noite estrelada</button>
+          <button type="button" data-tema="festao" aria-pressed="false"><i style="background:linear-gradient(135deg,#F6D27A 0 30%,#B3121F 30% 55%,#F6D27A 55% 70%,#5A0E1A 70%)"></i>Festão da Will ✨</button>
         </div>
 
         <div class="foto">
@@ -357,9 +388,45 @@
   }
   window.nomeCurto = nomeCurto;
 
+  // ===== Festão da Will: fios de festão gerados uma vez (mesmo desenho no mural e na arte) =====
+  var FIOS = (function () {
+    var out = [], sd = 11; function rnd() { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }
+    var cores = ['#F6D27A', '#E8BE5C', '#FFE9A8', '#C9971E', '#D21F35', '#F6D27A', '#B3121F', '#FFF3C4'];
+    for (var i = 0; i < 560; i++) {
+      var t = rnd(), x = t * 300, seg = x < 150 ? x / 150 : (x - 150) / 150;
+      var y = 8 + Math.sin(seg * Math.PI) * 30 + (rnd() - .5) * 9;
+      var ang = rnd() * Math.PI * 2, len = 5 + rnd() * 11;
+      out.push([x, y, x + Math.cos(ang) * len, y + Math.sin(ang) * len, cores[Math.floor(rnd() * cores.length)], .8 + rnd() * 1.2]);
+    }
+    return out;
+  })();
+  window.FIOS_FESTAO = FIOS;
+  function festaoSVG(novo) {
+    var l = FIOS.map(function (f, i) { return '<line x1="' + f[0].toFixed(1) + '" y1="' + f[1].toFixed(1) + '" x2="' + f[2].toFixed(1) + '" y2="' + f[3].toFixed(1) + '" stroke="' + f[4] + '" stroke-width="' + f[5].toFixed(2) + '"' + (novo ? ' pathLength="1" class="entra" style="animation-delay:' + (f[0] / 300 * 1.1).toFixed(2) + 's"' : '') + '/>'; }).join('');
+    var brilhos = [[40, 18], [110, 34], [190, 30], [262, 20], [150, 10]].map(function (p, i) { return '<path class="cintila" style="animation-delay:' + (i * .37) + 's" d="M' + p[0] + ' ' + (p[1] - 5) + 'L' + (p[0] + 1.3) + ' ' + (p[1] - 1.3) + 'L' + (p[0] + 5) + ' ' + p[1] + 'L' + (p[0] + 1.3) + ' ' + (p[1] + 1.3) + 'L' + p[0] + ' ' + (p[1] + 5) + 'L' + (p[0] - 1.3) + ' ' + (p[1] + 1.3) + 'L' + (p[0] - 5) + ' ' + p[1] + 'L' + (p[0] - 1.3) + ' ' + (p[1] - 1.3) + 'Z" fill="#FFF6D6"/>'; }).join('');
+    return '<svg viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true"><defs>' +
+      '<linearGradient id="fxr" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="fbV" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FF8A8A"/><stop offset=".5" stop-color="#C8102E"/><stop offset="1" stop-color="#6B0716"/></radialGradient>' +
+      '<radialGradient id="fbO" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".5" stop-color="#E2B23C"/><stop offset="1" stop-color="#8A6409"/></radialGradient>' +
+      '<mask id="fmk"><g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"><path d="M0 8Q75 68 150 8Q225 68 300 8"/></g></mask></defs>' +
+      '<g class="bola" ><line x1="75" y1="38" x2="75" y2="50" stroke="#E8BE5C" stroke-width=".8"/><rect x="72" y="49" width="6" height="3" rx="1" fill="#E8BE5C"/><circle cx="75" cy="58" r="7" fill="url(#fbV)"/></g>' +
+      '<g class="bola b2"><line x1="225" y1="38" x2="225" y2="50" stroke="#E8BE5C" stroke-width=".8"/><rect x="222" y="49" width="6" height="3" rx="1" fill="#E8BE5C"/><circle cx="225" cy="58" r="7" fill="url(#fbO)"/></g>' +
+      '<g class="fios">' + l + '<g mask="url(#fmk)"><rect class="reflexo" x="0" y="0" width="40" height="74" fill="url(#fxr)"/></g></g>' + brilhos + '</svg>';
+  }
+  function chuvaFestao(c) {
+    var ch = el('div', 'chuva-festao'), cores = ['#F6D27A', '#D21F35', '#FFE9A8', '#C9971E'];
+    for (var i = 0; i < 26; i++) { var p = el('i'); p.style.left = (Math.random() * 100) + '%'; p.style.background = cores[i % 4]; p.style.animationDelay = (0.3 + Math.random() * 1.2) + 's'; ch.appendChild(p); }
+    c.appendChild(ch); setTimeout(function () { ch.remove(); }, 4200);
+  }
   function cartao(r, cls) {
     var c = el('article', cls + ' tema-' + (r.tema || 'classico'));
     c.appendChild(el('span', 'pino'));
+    if (r.tema === 'festao') {
+      var fz = el('div', 'festao'); var novo = cls.indexOf(' ja') < 0;
+      fz.innerHTML = festaoSVG(novo); c.appendChild(fz);
+      c.appendChild(el('span', 'etiqueta-will', 'FESTÃO DA WILL'));
+      if (novo) chuvaFestao(c);
+    }
     if (r.foto) { var img = el('img'); img.src = r.foto; img.alt = 'Foto enviada com o recado'; img.loading = 'lazy'; c.appendChild(img); }
     var txt = cls.indexOf('destaque') > -1 ? el('div') : c;
     txt.appendChild(el('div', 'para', 'Para: ' + r.para));
@@ -679,6 +746,7 @@
   var TEMAS={classico:{fundo:'#FBF7EE',texto:'#1F2414',para:'#B3121F',de:'#1F2414',setor:'#5B6148',pino:'#B3121F'},
     vermelho:{fundo:'#B3121F',texto:'#FFFFFF',para:'#FFE7A0',de:'rgba(255,255,255,.9)',setor:'rgba(255,255,255,.75)',pino:'#FFFFFF'},
     verde:{fundo:'#2F5D3A',texto:'#FFFFFF',para:'#FFE7A0',de:'rgba(255,255,255,.9)',setor:'rgba(255,255,255,.75)',pino:'#B3121F'},
+    festao:{fundo:'#5A0E1A',texto:'#FFF7E6',para:'#F6D27A',de:'#FFF1D6',setor:'rgba(255,236,200,.7)',pino:'#B3121F',festao:true},
     noite:{fundo:'#14213D',texto:'#FFFFFF',para:'#FFE7A0',de:'rgba(255,255,255,.9)',setor:'rgba(255,255,255,.75)',pino:'#B3121F',pontos:true}};
   function nomeCurto(n){return window.nomeCurto?window.nomeCurto(n):n}
   function linhas(ctx,txt,max){var out=[];String(txt).split('\n').forEach(function(par){var cur='';par.split(/\s+/).forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>max&&cur){out.push(cur);cur=w}else cur=t});out.push(cur)});return out}
@@ -706,14 +774,21 @@
     var fs=64;while(ml.length>(foto?4:7)&&fs>38){fs-=4;x.font='600 '+fs+'px Fraunces, Georgia, serif';ml=linhas(x,r.mensagem,iw)}
     var lh=fs*1.3,fh2=0;if(foto){fh2=Math.min(iw*foto.height/foto.width,fmt==='story'?440:300)+36}
     var q=String(r.de||'').split(' · '),nome=nomeCurto(q[0]),setor=q.slice(1).join(' · ');
-    var ch=58+fh2+52+ml.length*lh+34+52+(setor?44:0)+46;
+    var extra=tema.festao?110:0;var ch=58+extra+fh2+52+ml.length*lh+34+52+(setor?44:0)+46;
     var base=fmt==='story'?H-250:H-150,teto=fmt==='story'?1000:640;if((base-teto)/ch<.8)teto=fmt==='story'?700:380;var area=base-teto,escala=Math.min(1,area/ch),altura=ch*escala;
     x.save();x.translate(W/2,base-altura/2);x.rotate(-.015);x.scale(escala,escala);
     var cx=-cw/2,cy=-ch/2;
     x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=60;x.shadowOffsetY=24;rr(x,cx,cy,cw,ch,36);x.fillStyle=tema.fundo;x.fill();x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+    if(tema.festao){x.save();rr(x,cx,cy,cw,ch,36);x.clip();var gf=x.createLinearGradient(cx,cy,cx+cw*.6,cy+ch);gf.addColorStop(0,'#7A1024');gf.addColorStop(.6,'#4E0A18');gf.addColorStop(1,'#3A0712');x.fillStyle=gf;x.fillRect(cx,cy,cw,ch);
+      var sd=5;function rn(){sd=(sd*9301+49297)%233280;return sd/233280}for(var k2=0;k2<160;k2++){x.fillStyle='rgba(255,225,150,'+(.15+rn()*.35)+')';x.beginPath();x.arc(cx+rn()*cw,cy+rn()*ch,1+rn()*1.6,0,7);x.fill()}
+      var sx2=(cw+20)/300,sy2=1.9,ox=cx-10,oy2=cy-6;
+      [[75,'#C8102E'],[225,'#E2B23C']].forEach(function(b){x.strokeStyle='#E8BE5C';x.lineWidth=2;x.beginPath();x.moveTo(ox+b[0]*sx2,oy2+38*sy2);x.lineTo(ox+b[0]*sx2,oy2+52*sy2);x.stroke();var gb=x.createRadialGradient(ox+b[0]*sx2-6,oy2+58*sy2-6,2,ox+b[0]*sx2,oy2+58*sy2,20);gb.addColorStop(0,'#fff');gb.addColorStop(.3,b[1]);gb.addColorStop(1,'#3a0610');x.fillStyle=gb;x.beginPath();x.arc(ox+b[0]*sx2,oy2+58*sy2,19,0,7);x.fill()});
+      x.lineCap='round';(window.FIOS_FESTAO||[]).forEach(function(f){x.strokeStyle=f[4];x.lineWidth=f[5]*2.4;x.beginPath();x.moveTo(ox+f[0]*sx2,oy2+f[1]*sy2);x.lineTo(ox+f[2]*sx2,oy2+f[3]*sy2);x.stroke()});
+      x.restore();
+      x.save();x.translate(-70,cy+62);x.rotate(-.05);rr(x,0,0,140,30,8);var ge=x.createLinearGradient(0,0,140,30);ge.addColorStop(0,'#FBE3A0');ge.addColorStop(1,'#D9A520');x.fillStyle=ge;x.fill();x.fillStyle='#4E0A18';x.font='700 15px Inter, sans-serif';x.textAlign='center';x.fillText('FESTÃO DA WILL',70,20);x.restore();x.textAlign='left'}
     if(tema.pontos){x.save();rr(x,cx,cy,cw,ch,36);x.clip();x.fillStyle='rgba(255,231,160,.8)';for(var a=cx+17;a<cx+cw;a+=34)for(var b=cy+17;b<cy+ch;b+=34){x.beginPath();x.arc(a,b,2,0,7);x.fill()}x.restore()}
-    x.fillStyle='#D9A520';x.beginPath();x.arc(0,cy,22,0,7);x.fill();x.fillStyle=tema.pino;x.beginPath();x.arc(0,cy,15,0,7);x.fill();
-    var y=cy+58;x.textAlign='left';
+    if(!tema.festao){x.fillStyle='#D9A520';x.beginPath();x.arc(0,cy,22,0,7);x.fill();x.fillStyle=tema.pino;x.beginPath();x.arc(0,cy,15,0,7);x.fill();}
+    var y=cy+58+extra;x.textAlign='left';
     if(foto){var fw=iw,fhh=fh2-36,sw=foto.width,sh=foto.height,sr=fw/fhh,sx=0,sy=0;if(sw/sh>sr){sx=(sw-sh*sr)/2;sw=sh*sr}else{sy=(sh-sw/sr)/2;sh=sw/sr}
       x.save();rr(x,cx+pad,y,fw,fhh,20);x.clip();x.drawImage(foto,sx,sy,sw,sh,cx+pad,y,fw,fhh);x.restore();y+=fh2}
     x.fillStyle=tema.para;x.font='600 32px Inter, sans-serif';x.fillText(('PARA: '+r.para).toUpperCase(),cx+pad,y+32);y+=52;
