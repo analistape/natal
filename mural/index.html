@@ -39,9 +39,11 @@
   @keyframes entra{from{opacity:0;transform:translateY(26px) scale(.96) rotate(var(--rot))}to{opacity:1;transform:translateY(0) scale(1) rotate(var(--rot))}}
   @keyframes brilho{0%{box-shadow:0 8px 22px rgba(0,0,0,.25)}30%{box-shadow:0 0 46px 12px rgba(255,214,102,.8)}100%{box-shadow:0 8px 22px rgba(0,0,0,.25)}}
   .recado img{width:100%;border-radius:8px;display:block;margin-bottom:12px;background:#E8E2D0}
-  .para{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vermelho)}
-  .msg{font-family:Fraunces,serif;font-size:20px;line-height:1.4;margin:8px 0 10px;white-space:pre-line}
-  .de{font-size:14px;color:var(--cinza);font-weight:500}
+  .para{font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vermelho)}
+  .msg{font-family:Fraunces,serif;font-size:24px;line-height:1.38;margin:8px 0 10px;white-space:pre-line}
+  .de{font-size:17px;color:var(--tinta);font-weight:600}
+  .setor{font-size:14px;color:var(--cinza);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+  .tema-vermelho .setor,.tema-verde .setor,.tema-noite .setor{color:rgba(255,255,255,.75)}
   .pino{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--vermelho);border:2px solid var(--ouro)}
   /* estilos de cartão escolhidos por quem escreveu */
   .tema-vermelho{background:#B3121F !important;color:#FFF !important}
@@ -54,7 +56,7 @@
   .tv{max-width:1300px;margin:30px auto 0;padding:0 30px 30px;min-height:60vh;display:flex;align-items:center}
   .destaque{display:flex;gap:40px;align-items:center;background:var(--creme);color:var(--tinta);border-radius:24px;padding:36px;width:100%;box-shadow:0 0 60px 8px rgba(255,214,102,.35);animation:surge 1s ease}
   .destaque img{width:44%;max-height:60vh;object-fit:cover;border-radius:16px;flex-shrink:0}
-  .destaque .para{font-size:18px} .destaque .msg{font-size:clamp(26px,3vw,44px)} .destaque .de{font-size:20px}
+  .destaque .para{font-size:18px} .destaque .msg{font-size:clamp(26px,3vw,44px)} .destaque .de{font-size:24px} .destaque .setor{font-size:18px}
   @keyframes surge{from{opacity:0;transform:scale(.97);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
   .vazio,.fechado{max-width:560px;margin:50px auto;text-align:center;padding:0 20px}
   .fechado h2,.vazio h2{font-family:Fraunces,serif;font-size:34px;margin:0 0 10px}
@@ -167,7 +169,10 @@
 
       <form id="form">
         <label for="de">De</label>
-        <input type="text" id="de" maxlength="60" autocomplete="name" placeholder="Seu nome" required>
+        <input type="text" id="de" maxlength="32" autocomplete="name" placeholder="Nome e sobrenome" required>
+
+        <label for="setor">Setor ou de onde você é</label>
+        <input type="text" id="setor" maxlength="24" placeholder="Ex.: GGPCG, Diretoria, UPAE Caruaru" required>
 
         <label for="para">Para</label>
         <input type="text" id="para" maxlength="60" placeholder="Um colega, uma equipe, alguém especial" required>
@@ -293,6 +298,13 @@
     tic(); timerRelogio = setInterval(tic, 1000);
   }
 
+  function nomeCurto(n) {
+    var p = String(n || '').trim().split(/\s+/).filter(Boolean);
+    p = p.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); });
+    return p.length > 1 ? p[0] + ' ' + p[p.length - 1] : (p[0] || '');
+  }
+  window.nomeCurto = nomeCurto;
+
   function cartao(r, cls) {
     var c = el('article', cls + ' tema-' + (r.tema || 'classico'));
     c.appendChild(el('span', 'pino'));
@@ -300,7 +312,9 @@
     var txt = cls.indexOf('destaque') > -1 ? el('div') : c;
     txt.appendChild(el('div', 'para', 'Para: ' + r.para));
     txt.appendChild(el('p', 'msg', r.mensagem));
-    txt.appendChild(el('div', 'de', 'De: ' + r.de));
+    var q = String(r.de || '').split(' · ');
+    txt.appendChild(el('div', 'de', 'De: ' + nomeCurto(q[0])));
+    if (q[1]) txt.appendChild(el('div', 'setor', q.slice(1).join(' · ')));
     if (txt !== c) c.appendChild(txt);
     return c;
   }
@@ -500,7 +514,7 @@
     var btn = $('enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ acao: 'enviar',
-        de: $('de').value, para: $('para').value, mensagem: $('mensagem').value,
+        de: nomeCurto($('de').value) + ' · ' + $('setor').value.trim(), para: $('para').value, mensagem: $('mensagem').value,
         foto: fotoData, consentimento: $('consent').checked, tema: tema }) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
