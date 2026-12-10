@@ -70,6 +70,16 @@
   @keyframes vira{0%{transform:rotateX(90deg);opacity:.2}100%{transform:none;opacity:1}}
   .cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:14px;background:var(--vermelho);color:#FFF;font:600 16px Inter,sans-serif;text-decoration:none;margin-top:14px}
   .cta:hover{background:#8E0E18}
+  .surpresa{display:flex;gap:14px;align-items:center;text-align:left;max-width:520px;margin:16px auto 0;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(232,190,92,.35)}
+  .presente{font-size:38px;line-height:1;animation:balanca 2.6s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes balanca{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-12deg)}82%{transform:rotate(10deg)}88%{transform:rotate(-6deg)}94%{transform:rotate(3deg)}}
+  .sp-txt{flex:1;display:flex;flex-direction:column;gap:4px}
+  .sp-txt strong{font-family:Fraunces,serif;font-size:19px;color:var(--ouro);font-weight:600}
+  .sp-txt span{font-size:15px;line-height:1.4;color:#EDE7D6}
+  .barra{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
+  .barra b{display:block;height:100%;width:4%;border-radius:99px;background:linear-gradient(90deg,#E8BE5C,#FFE7A0);box-shadow:0 0 12px rgba(255,214,102,.8);transition:width 1.2s ease}
+  .sp-txt small{font-size:13px;color:#CFC8B0;font-weight:600}
+  .surpresa.liberada{border-color:var(--ouro);box-shadow:0 0 30px rgba(255,214,102,.35)}
   .assina{text-align:center;font-size:12px;letter-spacing:.22em;color:#CFC8B0;font-weight:600;padding:10px 0 28px}
   @media (prefers-reduced-motion: reduce){.p,.luzes circle,.relogio .num,.relogio .dois{animation:none}.recado,.recado.novo{animation:none;opacity:1;transform:rotate(var(--rot))}.destaque{animation:none}}
 
@@ -144,6 +154,15 @@
     <p>Recados de Natal para quem fez parte do nosso ano.</p>
     <p class="dica-toque">Toque na tela para soltar faíscas ✨</p>
     <div class="contador" id="contador" style="display:none"><i></i><span id="contaTxt"></span></div>
+    <div class="surpresa" id="surpresa">
+      <div class="presente" aria-hidden="true">🎁</div>
+      <div class="sp-txt">
+        <strong id="spTitulo">Tem uma surpresa natalina escondida aqui</strong>
+        <span id="spDica">Cada recado acende uma luz. Quanto mais recados, mais perto ela fica de ser revelada.</span>
+        <div class="barra"><b id="spBarra"></b></div>
+        <small id="spConta"></small>
+      </div>
+    </div>
   </header>
 
   <div id="conteudo"><div class="vazio"><p>Carregando os recados…</p></div></div>
@@ -263,7 +282,22 @@
 
   function botaoEscrever() { var a = el('a', 'cta', 'Enviar um recado'); a.href = 'https://analistape.github.io/natal/correio/'; return a; }
 
+  var META_SURPRESA = 30;   // quantidade de recados que libera a surpresa
+  function surpresa(n) {
+    var f = Math.min(1, n / META_SURPRESA), falta = Math.max(0, META_SURPRESA - n);
+    document.getElementById('spBarra').style.width = Math.max(4, f * 100) + '%';
+    var sp = document.getElementById('surpresa');
+    if (falta === 0) {
+      sp.classList.add('liberada');
+      document.getElementById('spTitulo').textContent = 'Vocês conseguiram!';
+      document.getElementById('spDica').textContent = 'Todas as luzes acesas. A surpresa natalina vai aparecer aqui.';
+      document.getElementById('spConta').textContent = n + ' luzes acesas';
+    } else {
+      document.getElementById('spConta').textContent = n + ' de ' + META_SURPRESA + ' luzes · ' + (falta === 1 ? 'falta só 1 recado' : 'faltam ' + falta + ' recados');
+    }
+  }
   function contador(n) {
+    surpresa(n);
     var c = document.getElementById('contador');
     c.style.display = n ? 'inline-flex' : 'none';
     document.getElementById('contaTxt').textContent = n + (n === 1 ? ' luz acesa' : ' luzes acesas');
