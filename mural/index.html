@@ -546,7 +546,7 @@
 </script>
 <script>
 (function(){
-  var URL_APP = 'https://analistape.github.io/natal/mural/'; var API = 'https://script.google.com/macros/s/AKfycbywwIMjtTy3aUfjUzwo4Nf0jvW5TueU83ZOKO7GHoXMhQQYlQ9VYNmWlIFKXLLHBK1AKg/exec';
+  var URL_APP = 'https://analistape.github.io/natal/mande/'; var API = 'https://script.google.com/macros/s/AKfycbywwIMjtTy3aUfjUzwo4Nf0jvW5TueU83ZOKO7GHoXMhQQYlQ9VYNmWlIFKXLLHBK1AKg/exec';
   var textoZap = 'Chegou o Correio de Natal da DGMCG! ✉️🎄 Mande um recado para quem fez parte do seu ano. O quebra-nozes entrega: ' + URL_APP;
   var linkZap = 'https://wa.me/?text=' + encodeURIComponent(textoZap);
   
@@ -856,7 +856,7 @@
     x.restore();
     x.textAlign='center';var by=H-(fmt==='story'?150:72);
     x.fillStyle='#FBF7EE';x.font='italic 600 44px Fraunces, Georgia, serif';x.fillText('Mande o seu recado também',W/2,by);
-    x.fillStyle='#E8BE5C';x.font='600 36px Inter, sans-serif';x.fillText('analistape.github.io/natal/mural',W/2,by+56);
+    x.fillStyle='#E8BE5C';x.font='600 36px Inter, sans-serif';x.fillText('analistape.github.io/natal/mande',W/2,by+56);
     return c;
   }
   function gerar(){
@@ -878,7 +878,7 @@
   document.getElementById('ptBaixar').onclick=function(){if(blobAtual)baixar()};
   document.getElementById('ptEnviar').onclick=function(){
     if(!blobAtual)return;var f=arquivo();
-    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:'Recebi um recado no Correio de Natal da DGMCG ✉️✨ Mande o seu: analistape.github.io/natal/mural'}).catch(function(){})}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:'Recebi um recado no Correio de Natal da DGMCG ✉️✨ Mande o seu: https://analistape.github.io/natal/mande/'}).catch(function(){})}
     else{baixar();document.getElementById('ptDica').textContent='A imagem foi baixada. Abra o Instagram e publique a partir da sua galeria.'}
   };
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&caixa.classList.contains('aberta'))fechar()});
@@ -1003,7 +1003,7 @@
     g.fillStyle = gr; g.fillRect(0, H - 330, W, 330);
     texto(titulo.toUpperCase(), W / 2, H - 170, '700 34px Inter, sans-serif', cor || GOLD);
     texto(frase, W / 2, H - 108, 'italic 600 54px Fraunces, Georgia, serif', CREME);
-    texto('CORREIO DE NATAL · DGMCG', W / 2, H - 50, '600 24px Inter, sans-serif', 'rgba(255,246,214,.75)');
+    texto('CORREIO DE NATAL · DGMCG  ·  analistape.github.io/natal/mande', W / 2, H - 50, '600 24px Inter, sans-serif', 'rgba(255,246,214,.85)');
   }
   function brilhosLeves(t, n) {
     g.save(); g.globalCompositeOperation = 'lighter';
@@ -1192,8 +1192,8 @@
     selo('FESTÃO DA WILL');
   };
   function selo(s) {
-    s = s || 'CORREIO DE NATAL · DGMCG';
-    g.save(); g.font = '600 28px Inter, sans-serif'; g.textAlign = 'center'; var tw = g.measureText(s).width + 44;
+    s = (s || 'CORREIO DE NATAL · DGMCG') + '  ·  analistape.github.io/natal/mande';
+    g.save(); g.font = '600 24px Inter, sans-serif'; g.textAlign = 'center'; var tw = g.measureText(s).width + 44;
     g.fillStyle = 'rgba(0,0,0,.4)'; rr(W / 2 - tw / 2, H - 92, tw, 52, 26); g.fill(); g.fillStyle = CREME; g.fillText(s, W / 2, H - 55); g.restore();
   }
 
@@ -1240,7 +1240,7 @@
   $('camDenovo').onclick = function () { $('camResultado').style.display = 'none'; };
   $('camPartilhar').onclick = function () {
     if (!blobFoto) return; var arq = new File([blobFoto], 'natal-dgmcg.jpg', { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [arq] })) navigator.share({ files: [arq], text: 'Correio de Natal da DGMCG ✉️ analistape.github.io/natal/mande/' }).catch(function () {});
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) navigator.share({ files: [arq], text: 'Tirei a minha foto no Correio de Natal da DGMCG ✉️📸 Faça a sua e mande um recado: https://analistape.github.io/natal/mande/' }).catch(function () {});
     else { var a = document.createElement('a'); a.href = URL.createObjectURL(blobFoto); a.download = 'natal-dgmcg.jpg'; document.body.appendChild(a); a.click(); a.remove(); }
   };
   $('camUsar').onclick = function () {
