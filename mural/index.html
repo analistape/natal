@@ -916,6 +916,7 @@
     </div>
     <div class="cam-grupo">De Natal</div>
     <div class="cam-filtros" id="camNatal" role="group" aria-label="Filtros de Natal">
+      <button type="button" data-f="boneco">⛄ Abraço do Boneco de Neve</button>
       <button type="button" data-f="sus" aria-pressed="true">🎅 Abraço do SUS</button>
       <button type="button" data-f="quebranozes">✉️ Carteiro quebra‑nozes</button>
       <button type="button" data-f="neve">❄ Neve</button>
@@ -989,6 +990,7 @@
   var filtro = 'sus', ladoDir = true, frente = true, fluxo = null, rodando = false, blobFoto = null, canvasFoto = null;
   var sus = new Image(); sus.src = '../assets/sus.png';
   var nozes = new Image(); nozes.src = 'arte/globo.jpg';
+  var boneco = new Image(); boneco.src = 'arte/boneco_neve.webp';
   var GOLD = '#E8BE5C', CREME = '#FFF6D6';
 
   function sorteio(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1150,6 +1152,20 @@
     }
     selo();
   };
+  FX.boneco = function (t) {
+    FX.neveLeve(t);
+    if (boneco.complete && boneco.naturalWidth) {
+      var h = H * 0.8, w = h * boneco.naturalWidth / boneco.naturalHeight, bal = Math.sin(t * 1.4) * 0.02;
+      var x = ladoDir ? W - w * 0.9 : -w * 0.1, y = H - h - 30;
+      g.save(); g.translate(x + w / 2, y + h); g.rotate(ladoDir ? bal : -bal); if (!ladoDir) g.scale(-1, 1);
+      g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 30; g.drawImage(boneco, -w / 2, -h, w, h); g.restore();
+    }
+    selo();
+  };
+  FX.neveLeve = function (t) {
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    for (var k = 0; k < 60; k++) { var f = flocos[k], y = (f.y + t * f.v * 0.6) % (H + 40) - 20, x = f.x + Math.sin(t * 0.8 + f.d) * 14; g.beginPath(); g.arc(x, y, f.r * 0.55, 0, 7); g.fill(); }
+  };
   FX.quebranozes = function (t) {
     brilhosLeves(t, 50);
     if (nozes.complete && nozes.naturalWidth) {
@@ -1238,7 +1254,7 @@
   var bts = document.querySelectorAll('.cam-filtros button');
   bts.forEach(function (b) { b.onclick = function () {
     bts.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); filtro = b.dataset.f;
-    $('camLado').style.visibility = (filtro === 'sus' || filtro === 'quebranozes') ? 'visible' : 'hidden';
+    $('camLado').style.visibility = (filtro === 'sus' || filtro === 'quebranozes' || filtro === 'boneco') ? 'visible' : 'hidden';
   }; });
   function tira() {
     $('camFlash').style.opacity = 0.9; setTimeout(function () { $('camFlash').style.opacity = 0; }, 120);
