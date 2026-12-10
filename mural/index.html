@@ -500,23 +500,23 @@
     if (MODO_TV) mostraTV(itens); else mostraGrade(itens);
   }
 
-  // faixa com contagem regressiva: os recados de hoje chegam ao meio-dia (os já aprovados ficam visíveis)
+  // faixa com contagem regressiva: de hora em hora os novos recados aparecem
   var timerAviso = null;
   function avisoNovos(horaAbre) {
     var av = document.getElementById('avisoNovos');
-    if (horaAbre === null || MODO_TV) { if (av) av.remove(); clearInterval(timerAviso); return; }
+    if (!horaAbre || MODO_TV) { if (av) av.remove(); clearInterval(timerAviso); return; }
     if (!av) {
       av = el('div', 'aviso-novos'); av.id = 'avisoNovos';
-      av.innerHTML = '<span class="an-sino" aria-hidden="true">🔔</span><div><strong>Novos recados chegam ao meio‑dia</strong><span class="an-rel" id="anRel">--:--:--</span></div>';
+      av.innerHTML = '<span class="an-sino" aria-hidden="true">🔔</span><div><strong>De hora em hora, novos recados aparecem</strong><span class="an-rel" id="anRel">--:--:--</span></div>';
       conteudo.parentNode.insertBefore(av, conteudo);
     }
     clearInterval(timerAviso);
     function tic() {
-      var agora = new Date(), alvo = new Date(agora); alvo.setHours(horaAbre, 0, 0, 0);
+      var agora = new Date(), alvo = new Date(agora); alvo.setHours(agora.getHours() + 1, 0, 0, 0);
       var s = Math.max(0, Math.floor((alvo - agora) / 1000));
-      var t = [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(function (v) { return String(v).padStart(2, '0'); }).join(':');
-      var r = document.getElementById('anRel'); if (r) r.textContent = 'faltam ' + t;
-      if (s === 0) { clearInterval(timerAviso); carregar(); }
+      var t = [Math.floor(s / 60), s % 60].map(function (v) { return String(v).padStart(2, '0'); }).join(':');
+      var r = document.getElementById('anRel'); if (r) r.textContent = 'próxima entrega em ' + t;
+      if (s === 0) { setTimeout(carregar, 1500); }
     }
     tic(); timerAviso = setInterval(tic, 1000);
   }
@@ -526,10 +526,9 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         var itens = res.itens || [];
-        if (!res.aberto && !itens.length) { avisoNovos(null); mostraFechado(res.abre); return; }
         clearInterval(timerRelogio);
         mostraRecados(itens);
-        avisoNovos(res.aberto ? null : res.abre);
+        avisoNovos(true);
       })
       .catch(function () { if (!assinatura) { conteudo.innerHTML = ''; var v = el('div', 'vazio'); v.appendChild(el('p', null, 'Não consegui carregar o mural agora. Tente de novo em instantes.')); conteudo.appendChild(v); } });
   }
