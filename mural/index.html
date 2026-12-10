@@ -120,11 +120,19 @@
   .aviso-novos strong{display:block;font-family:Fraunces,serif;font-weight:600;font-size:18px;color:var(--creme)}
   .an-rel{display:block;font:600 15px Inter,sans-serif;color:var(--ouro);font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-top:2px}
   .an-sino{font-size:28px;animation:balanca 3s ease-in-out infinite;transform-origin:50% 10%}
-  .passos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0;max-width:430px;margin:12px auto 4px;padding:0 10px;position:relative}
-  .passos:before{content:"";position:absolute;left:calc(16.6% + 10px);right:calc(16.6% + 10px);top:13px;height:1px;background:linear-gradient(90deg,rgba(232,190,92,.15),rgba(232,190,92,.6),rgba(232,190,92,.15))}
+  .passos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0;max-width:430px;margin:16px auto 4px;padding:0 10px;position:relative}
+  .passos:before{content:"";position:absolute;left:calc(16.6% + 10px);right:calc(16.6% + 10px);top:28px;height:1px;background:linear-gradient(90deg,rgba(232,190,92,.15),rgba(232,190,92,.6),rgba(232,190,92,.15))}
   .passos li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 4px}
   .passos b{position:relative;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2E3618;border:1.5px solid var(--ouro);color:var(--ouro);font:700 13px Inter,sans-serif}
   .passos span{font:500 12.5px/1.3 Inter,sans-serif;color:#D9D2BC}
+  .passos li b{margin-top:15px;margin-bottom:15px}
+  .fotografo{position:relative;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--ouro);background:radial-gradient(circle at 50% 35%,#55602F,#2E3618);overflow:hidden;z-index:1}
+  .fotografo img{position:absolute;width:62px;left:-3px;top:-1px}
+  .fotografo .maq{position:absolute;width:30px;left:13px;top:27px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));animation:mira 4s ease-in-out infinite}
+  .flash-foto{position:absolute;left:38px;top:24px;width:10px;height:10px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 18px 10px rgba(255,255,255,.9);animation:flashFoto 4s ease-out infinite}
+  @keyframes flashFoto{0%,78%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1.6)}92%,100%{opacity:0;transform:scale(2.2)}}
+  @keyframes mira{0%,70%,100%{transform:translateY(0)}76%{transform:translateY(-2px) rotate(-3deg)}84%{transform:translateY(1px)}}
+  @media (prefers-reduced-motion: reduce){.flash-foto,.fotografo .maq{animation:none}}
   .btn-camera{margin:14px auto 4px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ouro);background:rgba(0,0,0,.2);color:var(--creme);font:600 15px Inter,sans-serif;cursor:pointer}
   .assina{text-align:center;font-size:12px;letter-spacing:.22em;color:#CFC8B0;font-weight:600;padding:10px 0 28px}
   @media (prefers-reduced-motion: reduce){.p,.luzes circle,.relogio .num,.relogio .dois{animation:none}.recado,.recado.novo{animation:none;opacity:1;transform:rotate(var(--rot))}.destaque{animation:none}}
@@ -201,7 +209,7 @@
     <p class="dica-toque">Toque na tela para soltar faíscas ✨</p>
     <button type="button" class="btn-camera" id="btnCamera" onclick="window.abrirFiltro&&window.abrirFiltro()">📸 Foto com o filtro da sua gerência</button><br>
     <ol class="passos" id="passos" aria-label="Como participar">
-      <li><b>1</b><span>Tire a foto</span></li>
+      <li class="p1"><div class="fotografo" aria-hidden="true"><img src="../assets/sus.png" alt=""><svg class="maq" viewBox="0 0 40 28"><rect x="1" y="5" width="38" height="22" rx="5" fill="#1F2414" stroke="#E8BE5C" stroke-width="1.6"/><rect x="12" y="1" width="14" height="6" rx="2" fill="#1F2414" stroke="#E8BE5C" stroke-width="1.4"/><circle cx="20" cy="16" r="7" fill="#3a4a2a" stroke="#E8BE5C" stroke-width="1.6"/><circle cx="20" cy="16" r="3.2" fill="#9fc3ff"/><circle cx="33" cy="10" r="1.6" fill="#FFE7A0"/></svg><i class="flash-foto"></i></div><span>Tire a foto</span></li>
       <li><b>2</b><span>Mande o recado</span></li>
       <li><b>3</b><span>Compartilhe no Zap e no Insta</span></li>
     </ol>
@@ -923,6 +931,7 @@
   </div>
   <div class="cam-flash" id="camFlash"></div>
   <div class="cam-camada" id="camAbre">
+    <img class="cam-boneco" src="../assets/sus.png" alt="">
     <div class="cam-selo">CORREIO DE NATAL · DGMCG</div>
     <h2>Filtro de Natal</h2>
     <p>Escolha o filtro da sua gerência ou um de Natal e tire a sua foto. Depois é só mandar junto com o seu recado e compartilhar no WhatsApp e no Instagram. A foto fica só no seu celular até você decidir.</p>
@@ -939,37 +948,38 @@
   </div>
 </div>
 <style>
-  #camera{position:fixed;inset:0;z-index:90;background:#0d1106;display:none;color:#fff;font-family:Inter,system-ui,sans-serif}
+  #camera{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 20%,#55602F,#1d240f 80%);display:none;color:#FBF7EE;font-family:Inter,system-ui,sans-serif}
   #camera.aberta{display:block}
   #camVideo{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-  .cam-palco{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:64px}
+  .cam-palco{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:66px 12px 0}
   @media (min-aspect-ratio:3/5){.cam-palco{align-items:center;padding-top:0}}
-  #camTela{max-width:100%;max-height:100%;aspect-ratio:3/4;object-fit:contain}
-  .cam-topo{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
-  .cam-topo b{font:600 17px Fraunces,serif}
-  .cam-topo button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
-  .cam-base{position:absolute;left:0;right:0;bottom:0;padding:10px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75) 30%)}
+  #camTela{max-width:100%;max-height:100%;aspect-ratio:3/4;object-fit:contain;border-radius:18px;box-shadow:0 0 0 2px rgba(232,190,92,.7),0 14px 40px rgba(0,0,0,.45)}
+  .cam-topo{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+  .cam-topo b{font:600 20px Fraunces,Georgia,serif;color:#FBF7EE}
+  .cam-topo button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(232,190,92,.6);background:rgba(0,0,0,.25);color:#FBF7EE;font-size:19px;cursor:pointer}
+  .cam-base{position:absolute;left:0;right:0;bottom:0;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:#2B3318;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35);border-top:1px solid rgba(232,190,92,.35)}
   .cam-grupo{font:700 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#E8BE5C;padding:0 16px 4px}
   .cam-filtros{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}
   .cam-filtros::-webkit-scrollbar{display:none}
-  .cam-filtros button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+  .cam-filtros button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(251,247,238,.3);background:rgba(251,247,238,.06);color:#FBF7EE;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
   .cam-filtros button[aria-pressed=true]{background:#E8BE5C;border-color:#E8BE5C;color:#1F2414}
   .cam-disparo{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:4px}
-  .cam-clique{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);cursor:pointer}
+  .cam-clique{width:74px;height:74px;border-radius:50%;border:4px solid #E8BE5C;background:radial-gradient(circle,#C8102E 0 55%,#8E0B20 56%);box-shadow:0 0 0 5px rgba(232,190,92,.18);cursor:pointer}
   .cam-clique:active{transform:scale(.94)}
-  .cam-mini{width:50px;height:50px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
+  .cam-mini{width:50px;height:50px;border-radius:50%;border:1.5px solid rgba(232,190,92,.55);background:rgba(251,247,238,.06);color:#FBF7EE;font:700 16px Inter,sans-serif;cursor:pointer}
   .cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
   .cam-camada{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#55602F,#1d240f 75%)}
   #camAbre{display:flex}
-  .cam-camada h2{font:600 34px Fraunces,serif;margin:0}
+  .cam-camada h2{font:600 34px Fraunces,Georgia,serif;margin:0}
   .cam-camada p{max-width:360px;line-height:1.5;color:#EDE7D6;margin:0 0 8px}
   .cam-selo{font:700 12px Inter,sans-serif;letter-spacing:.2em;color:#E8BE5C}
   .cam-bt{width:100%;max-width:340px;min-height:52px;border-radius:14px;border:0;font:600 17px Inter,sans-serif;cursor:pointer}
-  .cam-bt.v{background:#B3121F;color:#fff}
+  .cam-bt.v{background:#B3121F;color:#fff;box-shadow:0 8px 22px rgba(179,18,31,.35)}
   .cam-bt.b{background:transparent;color:#FBF7EE;border:1.5px solid rgba(251,247,238,.5)}
   .cam-dica{max-width:360px;margin:0;font-size:15px;line-height:1.45;color:#FFF1C9}
   .cam-erro{color:#FFB4B4;font-size:14px;max-width:340px}
-  #camResultado img{max-width:100%;max-height:58vh;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  #camResultado img{max-width:100%;max-height:56vh;border-radius:16px;box-shadow:0 0 0 2px rgba(232,190,92,.7),0 12px 40px rgba(0,0,0,.5)}
+  .cam-boneco{width:110px;margin-bottom:-4px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
   .btn-filtro{margin-top:10px}
 </style>
 <script>
