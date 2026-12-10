@@ -120,6 +120,9 @@
   .aviso-novos strong{display:block;font-family:Fraunces,serif;font-weight:600;font-size:18px;color:var(--creme)}
   .an-rel{display:block;font:600 15px Inter,sans-serif;color:var(--ouro);font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-top:2px}
   .an-sino{font-size:28px;animation:balanca 3s ease-in-out infinite;transform-origin:50% 10%}
+  .passos{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:560px;margin:10px auto 6px;padding:0 12px}
+  .passos li{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(232,190,92,.3);font:500 13.5px Inter,sans-serif;color:#EDE7D6}
+  .passos li span{font-size:16px}
   .btn-camera{margin:14px auto 4px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ouro);background:rgba(0,0,0,.2);color:var(--creme);font:600 15px Inter,sans-serif;cursor:pointer}
   .assina{text-align:center;font-size:12px;letter-spacing:.22em;color:#CFC8B0;font-weight:600;padding:10px 0 28px}
   @media (prefers-reduced-motion: reduce){.p,.luzes circle,.relogio .num,.relogio .dois{animation:none}.recado,.recado.novo{animation:none;opacity:1;transform:rotate(var(--rot))}.destaque{animation:none}}
@@ -195,6 +198,11 @@
     <p>Mande um recado de Natal para quem fez parte do seu ano. O quebra‑nozes entrega.</p>
     <p class="dica-toque">Toque na tela para soltar faíscas ✨</p>
     <button type="button" class="btn-camera" id="btnCamera" onclick="window.abrirFiltro&&window.abrirFiltro()">📸 Foto com o filtro da sua gerência</button><br>
+    <ol class="passos" id="passos">
+      <li><span>📸</span>Tire uma foto com o filtro da sua gerência</li>
+      <li><span>✉️</span>Escreva o seu recado e mande</li>
+      <li><span>📲</span>Compartilhe no WhatsApp e no Instagram</li>
+    </ol>
     <div class="contador" id="contador" style="display:none"><i></i><span id="contaTxt"></span></div>
     <div class="surpresa" id="surpresa">
       <div class="presente" aria-hidden="true">🎁</div>
@@ -309,7 +317,7 @@
       <div class="ok" id="ok">
         <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#D9A520"/><path d="M17 29l7 7 15-16" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <h2>Recado entregue ao quebra‑nozes!</h2>
-        <p>Assim que for aprovado, ele leva o seu recado até o mural.</p>
+        <p>Assim que for aprovado, ele leva o seu recado até o mural. Que tal espalhar o clima de Natal? Compartilhe no WhatsApp e no Instagram!</p>
         <div class="acoes">
           <button type="button" class="vermural" id="verMural">Ver os recados entregues</button>
           <a class="zap" id="zap2" target="_blank" rel="noopener">Convidar alguém pelo WhatsApp</a>
@@ -723,7 +731,7 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar()});
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="/correio"]');if(a){e.preventDefault();abrir()}},true);
   if(location.hash==='#escrever')abrir();
-  if(/[?&]tv=1/.test(location.search)){document.getElementById('fab').style.display='none';document.getElementById('btnNeve').style.display='none';document.getElementById('btnCamera').style.display='none'}
+  if(/[?&]tv=1/.test(location.search)){document.getElementById('fab').style.display='none';document.getElementById('btnNeve').style.display='none';document.getElementById('btnCamera').style.display='none';document.getElementById('passos').style.display='none'}
   // faíscas e neve
   var cv=document.getElementById('faiscasTela'),g=cv.getContext('2d'),P=[],F=[],neve=false,W,H;
   function tam(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}
@@ -915,13 +923,14 @@
   <div class="cam-camada" id="camAbre">
     <div class="cam-selo">CORREIO DE NATAL · DGMCG</div>
     <h2>Filtro de Natal</h2>
-    <p>Escolha o filtro da sua gerência ou um de Natal e tire uma foto. A foto fica só no seu celular até você decidir mandar no recado.</p>
+    <p>Escolha o filtro da sua gerência ou um de Natal e tire a sua foto. Depois é só mandar junto com o seu recado e compartilhar no WhatsApp e no Instagram. A foto fica só no seu celular até você decidir.</p>
     <button type="button" class="cam-bt v" id="camAbrir">📸 Abrir a câmera</button>
     <button type="button" class="cam-bt b" id="camDesiste">Agora não</button>
     <div class="cam-erro" id="camErro"></div>
   </div>
   <div class="cam-camada" id="camResultado">
     <img id="camFoto" alt="Sua foto com o filtro de Natal">
+    <p class="cam-dica">Ficou ótima! Agora mande junto com um recado de Natal e compartilhe no WhatsApp e no Instagram. ✨</p>
     <button type="button" class="cam-bt v" id="camUsar">✉️ Usar no meu recado</button>
     <button type="button" class="cam-bt b" id="camPartilhar">Compartilhar (Instagram, Status…)</button>
     <button type="button" class="cam-bt b" id="camDenovo">Tirar outra</button>
@@ -956,6 +965,7 @@
   .cam-bt{width:100%;max-width:340px;min-height:52px;border-radius:14px;border:0;font:600 17px Inter,sans-serif;cursor:pointer}
   .cam-bt.v{background:#B3121F;color:#fff}
   .cam-bt.b{background:transparent;color:#FBF7EE;border:1.5px solid rgba(251,247,238,.5)}
+  .cam-dica{max-width:360px;margin:0;font-size:15px;line-height:1.45;color:#FFF1C9}
   .cam-erro{color:#FFB4B4;font-size:14px;max-width:340px}
   #camResultado img{max-width:100%;max-height:58vh;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
   .btn-filtro{margin-top:10px}
