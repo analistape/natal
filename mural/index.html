@@ -111,6 +111,10 @@
   .reflexo{animation:reflexo 3.8s ease-in-out infinite}
   @keyframes reflexo{0%{transform:translateX(0)}60%,100%{transform:translateX(420px)}}
   .surpresa.liberada{border-color:var(--ouro);box-shadow:0 0 30px rgba(255,214,102,.35)}
+  .aviso-novos{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);max-width:520px;margin:0 auto 22px;box-sizing:border-box;padding:12px 16px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(232,190,92,.35)}
+  .aviso-novos strong{display:block;font-family:Fraunces,serif;font-weight:600;font-size:18px;color:var(--creme)}
+  .an-rel{display:block;font:600 15px Inter,sans-serif;color:var(--ouro);font-variant-numeric:tabular-nums;letter-spacing:.04em;margin-top:2px}
+  .an-sino{font-size:28px;animation:balanca 3s ease-in-out infinite;transform-origin:50% 10%}
   .assina{text-align:center;font-size:12px;letter-spacing:.22em;color:#CFC8B0;font-weight:600;padding:10px 0 28px}
   @media (prefers-reduced-motion: reduce){.p,.luzes circle,.relogio .num,.relogio .dois{animation:none}.recado,.recado.novo{animation:none;opacity:1;transform:rotate(var(--rot))}.destaque{animation:none}}
 
@@ -488,10 +492,37 @@
     if (MODO_TV) mostraTV(itens); else mostraGrade(itens);
   }
 
+  // faixa com contagem regressiva: os recados de hoje chegam ao meio-dia (os já aprovados ficam visíveis)
+  var timerAviso = null;
+  function avisoNovos(horaAbre) {
+    var av = document.getElementById('avisoNovos');
+    if (horaAbre === null || MODO_TV) { if (av) av.remove(); clearInterval(timerAviso); return; }
+    if (!av) {
+      av = el('div', 'aviso-novos'); av.id = 'avisoNovos';
+      av.innerHTML = '<span class="an-sino" aria-hidden="true">🔔</span><div><strong>Novos recados chegam ao meio‑dia</strong><span class="an-rel" id="anRel">--:--:--</span></div>';
+      conteudo.parentNode.insertBefore(av, conteudo);
+    }
+    clearInterval(timerAviso);
+    function tic() {
+      var agora = new Date(), alvo = new Date(agora); alvo.setHours(horaAbre, 0, 0, 0);
+      var s = Math.max(0, Math.floor((alvo - agora) / 1000));
+      var t = [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(function (v) { return String(v).padStart(2, '0'); }).join(':');
+      var r = document.getElementById('anRel'); if (r) r.textContent = 'faltam ' + t;
+      if (s === 0) { clearInterval(timerAviso); carregar(); }
+    }
+    tic(); timerAviso = setInterval(tic, 1000);
+  }
+
   function carregar() {
     fetch(API + '?api=mural&t=' + Date.now())
       .then(function (r) { return r.json(); })
-      .then(function (res) { if (!res.aberto) mostraFechado(res.abre); else mostraRecados(res.itens); })
+      .then(function (res) {
+        var itens = res.itens || [];
+        if (!res.aberto && !itens.length) { avisoNovos(null); mostraFechado(res.abre); return; }
+        clearInterval(timerRelogio);
+        mostraRecados(itens);
+        avisoNovos(res.aberto ? null : res.abre);
+      })
       .catch(function () { if (!assinatura) { conteudo.innerHTML = ''; var v = el('div', 'vazio'); v.appendChild(el('p', null, 'Não consegui carregar o mural agora. Tente de novo em instantes.')); conteudo.appendChild(v); } });
   }
 
