@@ -250,7 +250,7 @@
     <h1>Correio de Natal</h1>
     <p>Mande um recado de Natal para quem fez parte do seu ano. O quebra‑nozes entrega.</p>
     <p class="dica-toque">Toque na tela para soltar faíscas ✨</p>
-    <button type="button" class="btn-camera" id="btnCamera" onclick="window.abrirFiltro&&window.abrirFiltro()">Foto com o filtro da sua gerência</button><br>
+    <button type="button" class="btn-camera" id="btnCamera" onclick="window.abrirFiltro&&window.abrirFiltro()">Foto com filtro de Natal</button><br>
     <ol class="passos" id="passos" aria-label="Como participar">
       <li><b>1</b><span>Tire a foto</span></li>
       <li><b>2</b><span>Mande o recado</span></li>
@@ -1036,7 +1036,7 @@
 })();
 </script>
 
-<!-- ===== Câmera com filtros de Natal (por gerência) ===== -->
+<!-- ===== Câmera com filtros de Natal ===== -->
 <div id="camera" aria-hidden="true">
   <video id="camVideo" playsinline muted autoplay></video>
   <div class="cam-palco"><canvas id="camTela" width="1080" height="1440" aria-label="Câmera com filtro de Natal"></canvas></div>
@@ -1046,17 +1046,6 @@
     <button type="button" id="camVirar" aria-label="Trocar câmera">⟲</button>
   </div>
   <div class="cam-base">
-    <div class="cam-grupo">Da sua gerência</div>
-    <div class="cam-filtros" id="camGer" role="group" aria-label="Filtros por gerência">
-      <button type="button" data-f="diretoria">👑 Diretoria</button>
-      <button type="button" data-f="ggpcg">🔀 GGPCG</button>
-      <button type="button" data-f="monitoramento">📡 Monitoramento</button>
-      <button type="button" data-f="custos">🪙 Custos</button>
-      <button type="button" data-f="administrativa">📎 Administrativa</button>
-      <button type="button" data-f="termos">📜 Termos de Referência</button>
-      <button type="button" data-f="juridico">⚖️ Jurídico</button>
-    </div>
-    <div class="cam-grupo">De Natal</div>
     <div class="cam-filtros" id="camNatal" role="group" aria-label="Filtros de Natal">
       <button type="button" data-f="globo">🔮 Dentro do globo de neve</button>
       <button type="button" data-f="caixa">🎁 Bonequinho colecionável</button>
@@ -1079,7 +1068,7 @@
     <img class="cam-boneco" src="../assets/sus.png" alt="">
     <div class="cam-selo">CORREIO DE NATAL · DGMCG</div>
     <h2>Filtro de Natal</h2>
-    <p>Escolha o filtro da sua gerência ou um de Natal e tire a sua foto. Depois é só mandar junto com o seu recado e compartilhar no WhatsApp e no Instagram. A foto fica só no seu celular até você decidir.</p>
+    <p>Escolha um filtro de Natal e tire a sua foto. Depois é só mandar junto com o seu recado e compartilhar no WhatsApp e no Instagram. A foto fica só no seu celular até você decidir.</p>
     <button type="button" class="cam-bt v" id="camAbrir">📸 Abrir a câmera</button>
     <button type="button" class="cam-bt b" id="camDesiste">Agora não</button>
     <div class="cam-erro" id="camErro"></div>
