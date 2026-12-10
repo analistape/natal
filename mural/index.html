@@ -136,6 +136,7 @@
   .reacoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-right:46px}
   .reac{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(0,0,0,.04);font:600 13px Inter,sans-serif;color:inherit;cursor:pointer;transition:transform .15s}
   .reac span{font-size:16px;line-height:1}
+  .reac span.txt{font:800 13px Inter,sans-serif;letter-spacing:.02em}
   .reac i{font-style:normal;min-width:0}
   .reac.on{background:rgba(217,165,32,.22);border-color:#D9A520}
   .reac.pula{animation:pulaReac .45s ease}
@@ -458,7 +459,7 @@
     c.appendChild(ch); setTimeout(function () { ch.remove(); }, 4200);
   }
   // ===== reações (como nas redes sociais): os mais curtidos sobem no mural =====
-  var REACOES = [['amei', '❤️', 'Amei'], ['rir', '😂', 'Haha'], ['natal', '🎄', 'Natalino'], ['palmas', '👏', 'Palmas']];
+  var REACOES = [['amei', '❤️', 'Amei'], ['rir', 'Oxe!', 'Oxe'], ['natal', '🎄', 'Natalino'], ['palmas', '👏', 'Palmas']];
   var minhas = {}; try { minhas = JSON.parse(localStorage.getItem('correio_reacoes') || '{}'); } catch (e) {}
   var botoesReacao = {};   // id -> {tipo: botão}
   function salvaMinhas() { try { localStorage.setItem('correio_reacoes', JSON.stringify(minhas)); } catch (e) {} }
@@ -467,7 +468,7 @@
     var bar = el('div', 'reacoes'); botoesReacao[r.id] = {};
     REACOES.forEach(function (q) {
       var b = el('button', 'reac'); b.type = 'button'; b.setAttribute('aria-label', q[2]);
-      b.innerHTML = '<span>' + q[1] + '</span><i></i>';
+      b.innerHTML = '<span' + (q[1].length > 2 ? ' class="txt"' : '') + '>' + q[1] + '</span><i></i>';
       var n = (r.reacoes && r.reacoes[q[0]]) || 0, eu = minhas[r.id] && minhas[r.id][q[0]];
       pintaBotao(b, n, eu); b.dataset.n = n;
       b.onclick = function (e) {
