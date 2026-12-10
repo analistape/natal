@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Um ano de DGMCG — Retrospectiva 2026</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Um ano de DGMCG · Retrospectiva 2026 ✨">
+<meta property="og:description" content="A nossa história do ano, em poucos minutos.">
+<meta property="og:image" content="https://analistape.github.io/natal/retrospectiva/equipe_3d.jpg">
+<meta name="theme-color" content="#3E4721">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--oliva:#3E4721;--oliva2:#2B3318;--creme:#FBF7EE;--ouro:#E8BE5C;--vermelho:#B3121F;--texto:#EDE7D6}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(ellipse at 50% 0%,#55602F,#232b12 70%) fixed;color:var(--texto);font:400 17px/1.6 Inter,system-ui,sans-serif}
+  .brilhos{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .brilhos i{position:absolute;width:4px;height:4px;border-radius:50%;background:#FFD98A;box-shadow:0 0 10px 3px rgba(255,210,120,.6);opacity:.0;animation:sobe linear infinite}
+  @keyframes sobe{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-110vh);opacity:0}}
+  main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 18px 60px}
+
+  /* capa */
+  .capa{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 0 30px}
+  .selo{font:700 12px Inter,sans-serif;letter-spacing:.22em;color:var(--ouro)}
+  h1{font:600 clamp(42px,9vw,72px)/1.05 Fraunces,Georgia,serif;color:var(--creme);margin:12px 0 10px}
+  h1 em{font-style:italic;color:var(--ouro)}
+  .sub{max-width:520px;margin:0 auto 22px;color:var(--texto)}
+  .foto{position:relative;width:100%;border-radius:22px;overflow:hidden;box-shadow:0 0 0 2px rgba(232,190,92,.7),0 24px 60px rgba(0,0,0,.5)}
+  .foto img{display:block;width:100%;height:auto}
+  .foto figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.65));font:500 14px Inter,sans-serif;color:#fff}
+  .desce{margin-top:22px;font:600 14px Inter,sans-serif;color:var(--ouro);text-decoration:none;animation:pula 2.2s ease-in-out infinite}
+  @keyframes pula{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+  h2{font:600 clamp(28px,6vw,40px)/1.15 Fraunces,Georgia,serif;color:var(--creme);margin:0 0 6px}
+  .sec{padding:56px 0 10px}
+  .sec>p.intro{margin:0 0 26px;color:#D9D2BC}
+
+  /* linha do tempo */
+  .tempo{position:relative;list-style:none;margin:0;padding:0 0 0 26px}
+  .tempo:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--ouro),rgba(232,190,92,.15))}
+  .tempo li{position:relative;margin:0 0 26px;opacity:0;transform:translateY(18px);transition:.7s ease}
+  .tempo li.ve{opacity:1;transform:none}
+  .tempo li:before{content:"";position:absolute;left:-26px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--oliva2);border:2px solid var(--ouro);box-shadow:0 0 12px rgba(232,190,92,.6)}
+  .tempo b{display:block;font:700 12px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ouro)}
+  .tempo h3{font:600 21px/1.25 Fraunces,Georgia,serif;color:var(--creme);margin:4px 0 4px}
+  .tempo p{margin:0;color:#D9D2BC}
+
+  /* números */
+  .numeros{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:640px){.numeros{grid-template-columns:repeat(3,1fr)}}
+  .num{padding:20px 16px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(232,190,92,.3);text-align:center;opacity:0;transform:scale(.94);transition:.6s ease}
+  .num.ve{opacity:1;transform:none}
+  .num strong{display:block;font:600 44px/1 Fraunces,Georgia,serif;color:var(--ouro);font-variant-numeric:tabular-nums}
+  .num span{display:block;margin-top:8px;font:500 14px/1.35 Inter,sans-serif;color:#E5DECA}
+
+  /* filme */
+  .filme{border-radius:20px;overflow:hidden;box-shadow:0 0 0 2px rgba(232,190,92,.6),0 18px 50px rgba(0,0,0,.5);background:#000}
+  .filme video{display:block;width:100%;height:auto}
+
+  .fecho{text-align:center;padding:60px 0 20px}
+  .fecho .estrela{font-size:44px;display:inline-block;animation:gira 6s linear infinite;filter:drop-shadow(0 0 14px rgba(255,214,102,.8))}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .fecho h2{margin-top:8px}
+  .bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:14px;background:var(--vermelho);color:#fff;font:600 16px Inter,sans-serif;text-decoration:none;margin:18px 6px 0;box-shadow:0 8px 22px rgba(179,18,31,.35)}
+  .bt.sec2{background:transparent;border:1.5px solid rgba(251,247,238,.5);box-shadow:none}
+  footer{text-align:center;font:600 12px Inter,sans-serif;letter-spacing:.2em;color:#9FA087;padding:30px 0 10px}
+  .pendente{outline:1.5px dashed #FFB4B4;outline-offset:3px}
+  @media (prefers-reduced-motion: reduce){.tempo li,.num{opacity:1;transform:none;transition:none}.brilhos{display:none}.desce,.fecho .estrela{animation:none}}
+</style>
+</head>
+<body>
+<div class="brilhos" id="brilhos" aria-hidden="true"></div>
+<main>
+  <section class="capa">
+    <div class="selo">RETROSPECTIVA 2026 · DGMCG</div>
+    <h1>Um ano de <em>DGMCG</em></h1>
+    <p class="sub">Por trás de cada processo, de cada parecer e de cada contrato, tem gente. Esta é a nossa história do ano, contada em poucos minutos.</p>
+    <figure class="foto"><img src="equipe_3d.jpg" alt="A equipe da DGMCG reunida, em versão de animação 3D, com a árvore de Natal e o boneco de neve"><figcaption>A nossa equipe, em clima de Natal ✨</figcaption></figure>
+    <a class="desce" href="#ano">Role para ver o nosso ano ↓</a>
+  </section>
+
+  <section class="sec" id="ano">
+    <h2>O nosso ano</h2>
+    <p class="intro">Alguns momentos que marcaram 2026.</p>
+    <!-- MARCOS: troque os textos abaixo pelos marcos reais do ano -->
+    <ol class="tempo" id="tempo">
+      <li class="pendente"><b>[mês]</b><h3>[Marco 1]</h3><p>[Uma frase simples sobre o que aconteceu.]</p></li>
+      <li class="pendente"><b>[mês]</b><h3>[Marco 2]</h3><p>[Uma frase simples sobre o que aconteceu.]</p></li>
+      <li class="pendente"><b>[mês]</b><h3>[Marco 3]</h3><p>[Uma frase simples sobre o que aconteceu.]</p></li>
+      <li class="pendente"><b>[mês]</b><h3>[Marco 4]</h3><p>[Uma frase simples sobre o que aconteceu.]</p></li>
+      <li><b>Dezembro</b><h3>Natal no 6º andar</h3><p>A árvore DGMCG ganhou vida, o quebra‑nozes virou carteiro e o Correio de Natal levou recados de quem fez parte do nosso ano.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec">
+    <h2>Em números</h2>
+    <p class="intro">O tamanho do que a gente acompanha e faz junto.</p>
+    <!-- NÚMEROS: data-alvo = número final; o texto abaixo explica -->
+    <div class="numeros" id="numeros">
+      <div class="num pendente"><strong data-alvo="0">?</strong><span>[o que este número conta]</span></div>
+      <div class="num pendente"><strong data-alvo="0">?</strong><span>[o que este número conta]</span></div>
+      <div class="num pendente"><strong data-alvo="0">?</strong><span>[o que este número conta]</span></div>
+      <div class="num pendente"><strong data-alvo="0">?</strong><span>[o que este número conta]</span></div>
+      <div class="num pendente"><strong data-alvo="0">?</strong><span>[o que este número conta]</span></div>
+      <div class="num pendente"><strong data-alvo="0">?</strong><span>[o que este número conta]</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>A Luz que Ninguém Vê</h2>
+    <p class="intro">O nosso curta de Natal. Aumente o som.</p>
+    <div class="filme"><video src="curta.mp4" poster="curta_capa.jpg" controls playsinline preload="none"></video></div>
+  </section>
+
+  <section class="fecho">
+    <span class="estrela" aria-hidden="true">⭐</span>
+    <h2>Obrigado por cada dia deste ano</h2>
+    <p>Que 2027 venha com mais encontros, mais luz e muitos recados bonitos.</p>
+    <a class="bt" href="../mural/#escrever">✉️ Mandar um recado de Natal</a>
+    <a class="bt sec2" id="partilhar" href="#">Compartilhar</a>
+  </section>
+  <footer>BOAS FESTAS · DGMCG</footer>
+</main>
+<script>
+(function () {
+  var b = document.getElementById('brilhos');
+  for (var i = 0; i < 26; i++) { var p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.top = (100 + Math.random() * 20) + '%'; p.style.animationDuration = (9 + Math.random() * 10) + 's'; p.style.animationDelay = (-Math.random() * 15) + 's'; b.appendChild(p); }
+  function conta(el) {
+    var alvo = Number(el.getAttribute('data-alvo')); if (!alvo) return;
+    var t0 = null, dur = 1600; function passo(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(alvo * k).toLocaleString('pt-BR'); if (k < 1) requestAnimationFrame(passo); } requestAnimationFrame(passo);
+  }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; e.target.classList.add('ve');
+    var s = e.target.querySelector('strong[data-alvo]'); if (s) conta(s); io.unobserve(e.target); }); }, { threshold: .3 });
+  document.querySelectorAll('.tempo li, .num').forEach(function (x, i) { x.style.transitionDelay = (i % 3) * 0.12 + 's'; io.observe(x); });
+  document.getElementById('partilhar').onclick = function (e) {
+    e.preventDefault(); var url = location.href.split('#')[0];
+    if (navigator.share) navigator.share({ title: 'Um ano de DGMCG', text: 'A nossa retrospectiva 2026 ✨', url: url }).catch(function () {});
+    else location.href = 'https://wa.me/?text=' + encodeURIComponent('A nossa retrospectiva 2026 ✨ ' + url);
+  };
+})();
+</script>
+</body>
+</html>
