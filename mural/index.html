@@ -916,6 +916,8 @@
     </div>
     <div class="cam-grupo">De Natal</div>
     <div class="cam-filtros" id="camNatal" role="group" aria-label="Filtros de Natal">
+      <button type="button" data-f="globo">🔮 Dentro do globo de neve</button>
+      <button type="button" data-f="caixa">🎁 Bonequinho colecionável</button>
       <button type="button" data-f="arvore">🎄 Árvore DGMCG e Noel</button>
       <button type="button" data-f="boneco">⛄ Abraço do Boneco de Neve</button>
       <button type="button" data-f="sus" aria-pressed="true">🎅 Abraço do SUS</button>
@@ -993,6 +995,8 @@
   var nozes = new Image(); nozes.src = 'arte/globo.jpg';
   var boneco = new Image(); boneco.src = 'arte/boneco_neve.webp';
   var arvoreNoel = new Image(); arvoreNoel.src = 'arte/arvore_noel.webp';
+  var globoM = new Image(); globoM.src = 'arte/globo_moldura.webp';
+  var caixaM = new Image(); caixaM.src = 'arte/caixa.webp';
   var GOLD = '#E8BE5C', CREME = '#FFF6D6';
 
   function sorteio(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1176,6 +1180,23 @@
       g.restore();
     }
     brilhosLeves(t, 25); selo();
+  };
+  function linkPeq() { g.save(); g.font = '600 22px Inter, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,246,214,.9)'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.fillText('analistape.github.io/natal/mande', W / 2, H - 14); g.restore(); }
+  FX.globo = function (t) {
+    if (globoM.complete && globoM.naturalWidth) g.drawImage(globoM, 0, 0, W, H);
+    // neve caindo dentro do globo
+    g.save(); g.beginPath(); g.ellipse(W / 2, 560, 500, 520, 0, 0, 7); g.clip(); FX.neveLeve(t); g.restore();
+    linkPeq();
+  };
+  FX.caixa = function (t) {
+    if (caixaM.complete && caixaM.naturalWidth) g.drawImage(caixaM, 0, 0, W, H);
+    // reflexo do plástico passando pela janela
+    var x0 = 166, y0 = 419, w = 595, h = 786, p = ((t * 0.35) % 1.6) - 0.3;
+    g.save(); rr(x0, y0, w, h, 30); g.clip();
+    var gr = g.createLinearGradient(x0 + w * p - 200, y0, x0 + w * p + 200, y0 + h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(x0, y0, w, h);
+    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x0, y0, w, h); g.restore();
+    linkPeq();
   };
   FX.neveLeve = function (t) {
     g.fillStyle = 'rgba(255,255,255,.85)';
