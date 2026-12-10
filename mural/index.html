@@ -132,6 +132,16 @@
   @keyframes flashFoto{0%,78%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1.6)}92%,100%{opacity:0;transform:scale(2.2)}}
   @keyframes mira{0%,70%,100%{transform:translateY(0)}76%{transform:translateY(-2px) rotate(-3deg)}84%{transform:translateY(1px)}}
   @media (prefers-reduced-motion: reduce){.flash-foto,.fotografo .maq{animation:none}}
+  .selo-top{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#FBE3A0,#D9A520);color:#4E0A18;font:700 12px Inter,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+  .reacoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-right:46px}
+  .reac{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(0,0,0,.04);font:600 13px Inter,sans-serif;color:inherit;cursor:pointer;transition:transform .15s}
+  .reac span{font-size:16px;line-height:1}
+  .reac i{font-style:normal;min-width:0}
+  .reac.on{background:rgba(217,165,32,.22);border-color:#D9A520}
+  .reac.pula{animation:pulaReac .45s ease}
+  @keyframes pulaReac{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+  .tema-vermelho .reac,.tema-verde .reac,.tema-noite .reac,.tema-festao .reac{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.1)}
+  .tema-vermelho .reac.on,.tema-verde .reac.on,.tema-noite .reac.on,.tema-festao .reac.on{background:rgba(246,210,122,.3);border-color:#F6D27A}
   .btn-camera{margin:14px auto 4px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ouro);background:rgba(0,0,0,.2);color:var(--creme);font:600 15px Inter,sans-serif;cursor:pointer}
   .assina{text-align:center;font-size:12px;letter-spacing:.22em;color:#CFC8B0;font-weight:600;padding:10px 0 28px}
   @media (prefers-reduced-motion: reduce){.p,.luzes circle,.relogio .num,.relogio .dois{animation:none}.recado,.recado.novo{animation:none;opacity:1;transform:rotate(var(--rot))}.destaque{animation:none}}
@@ -447,9 +457,42 @@
     for (var i = 0; i < 26; i++) { var p = el('i'); p.style.left = (Math.random() * 100) + '%'; p.style.background = cores[i % 4]; p.style.animationDelay = (0.3 + Math.random() * 1.2) + 's'; ch.appendChild(p); }
     c.appendChild(ch); setTimeout(function () { ch.remove(); }, 4200);
   }
+  // ===== reações (como nas redes sociais): os mais curtidos sobem no mural =====
+  var REACOES = [['amei', '❤️', 'Amei'], ['rir', '😂', 'Haha'], ['natal', '🎄', 'Natalino'], ['palmas', '👏', 'Palmas']];
+  var minhas = {}; try { minhas = JSON.parse(localStorage.getItem('correio_reacoes') || '{}'); } catch (e) {}
+  var botoesReacao = {};   // id -> {tipo: botão}
+  function salvaMinhas() { try { localStorage.setItem('correio_reacoes', JSON.stringify(minhas)); } catch (e) {} }
+  function pintaBotao(b, n, marcado) { b.querySelector('i').textContent = n > 0 ? n : ''; b.classList.toggle('on', !!marcado); b.setAttribute('aria-pressed', marcado ? 'true' : 'false'); }
+  function barraReacoes(r) {
+    var bar = el('div', 'reacoes'); botoesReacao[r.id] = {};
+    REACOES.forEach(function (q) {
+      var b = el('button', 'reac'); b.type = 'button'; b.setAttribute('aria-label', q[2]);
+      b.innerHTML = '<span>' + q[1] + '</span><i></i>';
+      var n = (r.reacoes && r.reacoes[q[0]]) || 0, eu = minhas[r.id] && minhas[r.id][q[0]];
+      pintaBotao(b, n, eu); b.dataset.n = n;
+      b.onclick = function (e) {
+        e.stopPropagation();
+        minhas[r.id] = minhas[r.id] || {};
+        var marcar = !minhas[r.id][q[0]], atual = Number(b.dataset.n) + (marcar ? 1 : -1);
+        if (marcar) minhas[r.id][q[0]] = 1; else delete minhas[r.id][q[0]];
+        salvaMinhas(); b.dataset.n = Math.max(0, atual); pintaBotao(b, Math.max(0, atual), marcar);
+        if (marcar) { b.classList.remove('pula'); void b.offsetWidth; b.classList.add('pula'); }
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao: 'reagir', id: r.id, tipo: q[0], delta: marcar ? 1 : -1 }) })
+          .then(function (x) { return x.json(); }).then(function (res) { if (res.ok && res.reacoes) atualizaContagens(r.id, res.reacoes); }).catch(function () {});
+      };
+      bar.appendChild(b); botoesReacao[r.id][q[0]] = b;
+    });
+    return bar;
+  }
+  function atualizaContagens(id, reac) {
+    var bs = botoesReacao[id]; if (!bs) return;
+    REACOES.forEach(function (q) { var b = bs[q[0]]; if (!b) return; var n = reac[q[0]] || 0; b.dataset.n = n; pintaBotao(b, n, minhas[id] && minhas[id][q[0]]); });
+  }
+
   function cartao(r, cls) {
     var c = el('article', cls + ' tema-' + (r.tema || 'classico'));
     c.appendChild(el('span', 'pino'));
+    if (r.maisCurtido && cls.indexOf('destaque') < 0) c.appendChild(el('div', 'selo-top', '🔥 O mais curtido do mural'));
     if (r.tema === 'festao') {
       var fz = el('div', 'festao'); var novo = cls.indexOf(' ja') < 0;
       fz.innerHTML = festaoSVG(novo); c.appendChild(fz);
@@ -464,6 +507,7 @@
     txt.appendChild(el('div', 'de', 'De: ' + nomeCurto(q[0])));
     if (q[1]) txt.appendChild(el('div', 'setor', q.slice(1).join(' · ')));
     if (txt !== c) c.appendChild(txt);
+    if (cls.indexOf('destaque') < 0 && r.id) c.appendChild(barraReacoes(r));
     if (cls.indexOf('destaque') < 0) {
       var bt = el('button', 'btn-partilha'); bt.type = 'button'; bt.setAttribute('aria-label', 'Compartilhar este recado no Instagram');
       bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
@@ -504,6 +548,8 @@
     clearInterval(timerRelogio);
     contador(itens.length);
     var nova = itens.map(chave).join('#');
+    itens.forEach(function (r) { if (r.id && r.reacoes) atualizaContagens(r.id, r.reacoes); });
+    if (itens[0]) itens[0].maisCurtido = (itens[0].total || 0) > 0;
     if (nova === assinatura) return;           // nada mudou: não refaz a animação
     assinatura = nova;
     if (!itens.length) {
