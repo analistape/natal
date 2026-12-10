@@ -143,7 +143,6 @@
     <h1>Mural de Natal</h1>
     <p>Recados de Natal para quem fez parte do nosso ano.</p>
     <p class="dica-toque">Toque na tela para soltar faíscas ✨</p>
-    <a class="cta" id="ctaTopo" href="https://analistape.github.io/natal/correio/">Enviar um recado</a><br>
     <div class="contador" id="contador" style="display:none"><i></i><span id="contaTxt"></span></div>
   </header>
 
@@ -260,7 +259,7 @@
       box.appendChild(p);
     }
   })();
-  if (MODO_TV) { document.getElementById('hero').style.display = 'none'; document.getElementById('ctaTopo').style.display = 'none'; }
+  if (MODO_TV) { document.getElementById('hero').style.display = 'none'; }
 
   function botaoEscrever() { var a = el('a', 'cta', 'Enviar um recado'); a.href = 'https://analistape.github.io/natal/correio/'; return a; }
 
@@ -357,7 +356,6 @@
       var v = el('div', 'vazio');
       v.appendChild(el('h2', null, 'Ainda não há recados aqui'));
       v.appendChild(el('p', null, 'Que tal acender a primeira luz?'));
-      v.appendChild(botaoEscrever());
       conteudo.appendChild(v);
       return;
     }
