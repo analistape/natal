@@ -76,9 +76,10 @@
   .sp-txt{flex:1;display:flex;flex-direction:column;gap:4px}
   .sp-txt strong{font-family:Fraunces,serif;font-size:19px;color:var(--ouro);font-weight:600}
   .sp-txt span{font-size:15px;line-height:1.4;color:#EDE7D6}
-  .barra{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
-  .barra b{display:block;height:100%;width:4%;border-radius:99px;background:linear-gradient(90deg,#E8BE5C,#FFE7A0);box-shadow:0 0 12px rgba(255,214,102,.8);transition:width 1.2s ease}
-  .sp-txt small{font-size:13px;color:#CFC8B0;font-weight:600}
+  .fita{width:100%;height:auto;margin-top:8px;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+  #spEnche{transition:width 1.6s cubic-bezier(.3,.1,.2,1)}
+  .reflexo{animation:reflexo 3.8s ease-in-out infinite}
+  @keyframes reflexo{0%{transform:translateX(0)}60%,100%{transform:translateX(420px)}}
   .surpresa.liberada{border-color:var(--ouro);box-shadow:0 0 30px rgba(255,214,102,.35)}
   .assina{text-align:center;font-size:12px;letter-spacing:.22em;color:#CFC8B0;font-weight:600;padding:10px 0 28px}
   @media (prefers-reduced-motion: reduce){.p,.luzes circle,.relogio .num,.relogio .dois{animation:none}.recado,.recado.novo{animation:none;opacity:1;transform:rotate(var(--rot))}.destaque{animation:none}}
@@ -158,9 +159,30 @@
       <div class="presente" aria-hidden="true">🎁</div>
       <div class="sp-txt">
         <strong id="spTitulo">Tem uma surpresa natalina escondida aqui</strong>
-        <span id="spDica">Cada recado acende uma luz. Quanto mais recados, mais perto ela fica de ser revelada.</span>
-        <div class="barra"><b id="spBarra"></b></div>
-        <small id="spConta"></small>
+        <span id="spDica">Cada recado enche um pouco esta fita. Quando ela se completar, a surpresa será revelada.</span>
+        <svg class="fita" viewBox="0 0 300 40" aria-hidden="true">
+          <defs>
+            <pattern id="estampa" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+              <rect width="12" height="12" fill="#A3121D"/>
+              <rect width="2.2" height="12" fill="#E8BE5C"/>
+              <circle cx="7.5" cy="6" r="1" fill="#FFE7A0" opacity=".85"/>
+            </pattern>
+            <linearGradient id="brilho" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="volume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+            <clipPath id="formaFita"><path d="M6 10 Q78 1 150 10 T294 10 L284 20 L294 30 Q222 39 150 30 T6 30 L16 20 Z"/></clipPath>
+            <clipPath id="enche"><rect id="spEnche" x="0" y="0" width="12" height="40"/></clipPath>
+          </defs>
+          <path d="M6 10 Q78 1 150 10 T294 10 L284 20 L294 30 Q222 39 150 30 T6 30 L16 20 Z" fill="rgba(255,255,255,.07)"/>
+          <g clip-path="url(#formaFita)">
+            <g clip-path="url(#enche)">
+              <rect width="300" height="40" fill="url(#estampa)"/>
+              <rect width="300" height="40" fill="url(#volume)"/>
+              <rect class="reflexo" x="-80" width="60" height="40" fill="url(#brilho)"/>
+            </g>
+          </g>
+          <path d="M6 10 Q78 1 150 10 T294 10 L284 20 L294 30 Q222 39 150 30 T6 30 L16 20 Z" fill="none" stroke="#E8BE5C" stroke-width="1.3" stroke-linejoin="round" opacity=".9"/>
+          <path d="M18 14 Q78 6 150 14 T282 14 M18 26 Q78 34 150 26 T282 26" fill="none" stroke="#FFE7A0" stroke-width=".6" stroke-dasharray="2 3" opacity=".55"/>
+        </svg>
       </div>
     </div>
   </header>
@@ -282,18 +304,15 @@
 
   function botaoEscrever() { var a = el('a', 'cta', 'Enviar um recado'); a.href = 'https://analistape.github.io/natal/correio/'; return a; }
 
-  var META_SURPRESA = 30;   // quantidade de recados que libera a surpresa
+  var META_SURPRESA = 30;   // recados que completam a fita (não aparece na página)
   function surpresa(n) {
     var f = Math.min(1, n / META_SURPRESA), falta = Math.max(0, META_SURPRESA - n);
-    document.getElementById('spBarra').style.width = Math.max(4, f * 100) + '%';
+    document.getElementById('spEnche').setAttribute('width', Math.max(12, f * 300));
     var sp = document.getElementById('surpresa');
     if (falta === 0) {
       sp.classList.add('liberada');
       document.getElementById('spTitulo').textContent = 'Vocês conseguiram!';
-      document.getElementById('spDica').textContent = 'Todas as luzes acesas. A surpresa natalina vai aparecer aqui.';
-      document.getElementById('spConta').textContent = n + ' luzes acesas';
-    } else {
-      document.getElementById('spConta').textContent = n + ' de ' + META_SURPRESA + ' luzes · ' + (falta === 1 ? 'falta só 1 recado' : 'faltam ' + falta + ' recados');
+      document.getElementById('spDica').textContent = 'A fita se completou. A surpresa natalina vai aparecer aqui.';
     }
   }
   function contador(n) {
