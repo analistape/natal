@@ -14,9 +14,10 @@ button{border:0;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:
 .meta{font-size:13px;color:#7a6c50}.dp{font-weight:700;margin:4px 0}.msg{white-space:pre-wrap;line-height:1.45;margin:8px 0}
 .card img{max-width:100%;border-radius:10px;margin:6px 0}.acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:#fdf0cf;color:#8a6400}.aprov .tag{background:#e3f1df;color:#2f6b2a}
+.del{background:transparent;color:#b3121f;border:1.5px solid #b3121f;margin-left:auto}.del.conf{background:#b3121f;color:#fff}
 .aviso{color:#b3121f;margin-top:10px}.vazio{color:#f6efe0;text-align:center;margin-top:24px}.cont{color:#f6efe0;font-size:14px}
 </style></head><body>
-<header><h1>Moderação do Mural</h1><p>Aprove os recados que vão aparecer no mural</p></header>
+<header><h1>Moderação do Mural</h1><p>Aprove ou exclua os recados do mural</p></header>
 <div class="wrap">
   <div class="box" id="login"><label>Senha de moderação</label><input id="senha" type="password" autocomplete="current-password">
     <div style="margin-top:12px"><button class="pri" id="entrar">Entrar</button></div><div class="aviso" id="erroLogin"></div></div>
@@ -45,7 +46,14 @@ function desenhar(){ var L=$('lista');L.innerHTML='';
     if(i.foto){var im=el('img');im.src=i.foto;im.alt='Foto do recado';c.appendChild(im)}
     var a=el('div','acoes'),b=el('button',i.aprovado?'sec':'ok',i.aprovado?'Tirar do mural':'Aprovar');
     b.onclick=function(){b.disabled=true;b.textContent='Salvando…';post({acao:'admin_aprovar',linha:i.linha,aprovado:!i.aprovado}).then(function(r){if(!r.ok)throw new Error(r.erro);i.aprovado=!i.aprovado;desenhar()}).catch(function(e){alertaErro(e);b.disabled=false})};
-    a.appendChild(b);c.appendChild(a);L.appendChild(c)});
+    a.appendChild(b);
+    var x=el('button','del','Excluir'),t=null;
+    x.onclick=function(){
+      if(!x.classList.contains('conf')){x.classList.add('conf');x.textContent='Toque de novo para excluir';t=setTimeout(function(){x.classList.remove('conf');x.textContent='Excluir'},4000);return}
+      clearTimeout(t);x.disabled=true;x.textContent='Excluindo…';
+      post({acao:'admin_excluir',linha:i.linha,mensagem:i.mensagem}).then(function(r){if(!r.ok)throw new Error(r.erro);return carregar()})
+      .catch(function(e){alertaErro(e);x.disabled=false;x.classList.remove('conf');x.textContent='Excluir'})};
+    a.appendChild(x);c.appendChild(a);L.appendChild(c)});
 }
 function alertaErro(e){$('cont').textContent=(e&&e.message)||'Erro. Tente de novo.'}
 function entrar(s){senha=s;$('erroLogin').textContent='Conferindo…';
