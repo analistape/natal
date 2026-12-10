@@ -636,6 +636,10 @@
     <div class="pt-formato" role="group" aria-label="Formato">
       <button type="button" data-f="story" class="on">Stories</button><button type="button" data-f="feed">Feed</button>
     </div>
+    <div class="pt-fundos" role="group" aria-label="Fundo da arte">
+      <button type="button" data-b="arvore" class="on"><img src="arte/arvore.jpg" alt="">Nossa árvore</button>
+      <button type="button" data-b="globo"><img src="arte/globo.jpg" alt="">Quebra-nozes</button>
+    </div>
     <div class="pt-previa"><img id="ptImg" alt="Prévia da arte do recado"><div class="pt-gerando" id="ptGerando">Criando a arte…</div></div>
     <button type="button" class="pt-btn" id="ptEnviar">Compartilhar</button>
     <button type="button" class="pt-btn sec" id="ptBaixar">Baixar imagem</button>
@@ -656,6 +660,10 @@
   .pt-formato{display:flex;gap:8px;margin:14px 0}
   .pt-formato button{flex:1;padding:10px;border-radius:12px;border:1.5px solid rgba(251,247,238,.35);background:transparent;color:var(--creme);font:600 15px Inter,sans-serif;cursor:pointer}
   .pt-formato button.on{background:var(--creme);color:var(--tinta);border-color:var(--creme)}
+  .pt-fundos{display:flex;gap:10px;margin:0 0 14px}
+  .pt-fundos button{flex:1;display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;border:1.5px solid rgba(251,247,238,.25);background:transparent;color:var(--creme);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
+  .pt-fundos button.on{border-color:var(--ouro);background:rgba(217,165,32,.14)}
+  .pt-fundos img{width:38px;height:54px;object-fit:cover;border-radius:7px}
   .pt-previa{position:relative;display:flex;justify-content:center;background:rgba(0,0,0,.2);border-radius:14px;padding:10px;min-height:200px}
   .pt-previa img{max-width:100%;max-height:52vh;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
   .pt-gerando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#EDE7D6;font-size:15px}
@@ -676,51 +684,53 @@
   function linhas(ctx,txt,max){var out=[];String(txt).split('\n').forEach(function(par){var cur='';par.split(/\s+/).forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>max&&cur){out.push(cur);cur=w}else cur=t});out.push(cur)});return out}
   function carregaFoto(url){return new Promise(function(ok){if(!url)return ok(null);var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=url})}
   function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-  function desenha(r,fmt,foto){
+  var FUNDOS={arvore:'arte/arvore.jpg',globo:'arte/globo.jpg'},fundoSel='arvore',cacheFundo={};
+  function carregaFundo(k){if(cacheFundo[k])return Promise.resolve(cacheFundo[k]);return new Promise(function(ok){var i=new Image();i.onload=function(){cacheFundo[k]=i;ok(i)};i.onerror=function(){ok(null)};i.src=FUNDOS[k]})}
+  function desenha(r,fmt,foto,fundo){
     var W=1080,H=fmt==='story'?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
-    var g=x.createRadialGradient(W/2,H*.42,80,W/2,H*.5,H*.8);g.addColorStop(0,'#55602F');g.addColorStop(1,'#283015');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='#283015';x.fillRect(0,0,W,H);
+    if(fundo){ // cobre a tela; no feed corta um pouco do teto
+      var esc=W/fundo.width,fh=fundo.height*esc,oy=fmt==='story'?(H-fh)/2:-(fh-H)*0.06;
+      x.drawImage(fundo,0,oy,W,fh);
+    }
+    // escurece embaixo para o cartão e o rodapé
+    var g=x.createLinearGradient(0,H*.42,0,H);g.addColorStop(0,'rgba(20,24,10,0)');g.addColorStop(.45,'rgba(20,24,10,.55)');g.addColorStop(1,'rgba(14,18,8,.92)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    var gt=x.createLinearGradient(0,0,0,200);gt.addColorStop(0,'rgba(10,12,6,.65)');gt.addColorStop(1,'rgba(10,12,6,0)');x.fillStyle=gt;x.fillRect(0,0,W,200);
     var s=7;function rnd(){s=(s*9301+49297)%233280;return s/233280}
-    for(var i=0;i<70;i++){var px=rnd()*W,py=rnd()*H,pr=1.5+rnd()*5;x.fillStyle='rgba(255,220,140,'+(.25+rnd()*.5)+')';x.beginPath();x.arc(px,py,pr,0,7);x.fill()}
-    // varal de luzes no topo
-    x.strokeStyle='rgba(30,40,15,.9)';x.lineWidth=3;x.beginPath();x.moveTo(0,40);x.quadraticCurveTo(W/2,120,W,40);x.stroke();
-    var cores=['#FFD666','#E8473C','#7FD18A','#FFD666','#6FB7FF'];
-    for(var k=1;k<12;k++){var t=k/12,lx=t*W,ly=40+(1-Math.pow(2*t-1,2))*40;x.shadowColor=cores[k%5];x.shadowBlur=24;x.fillStyle=cores[k%5];x.beginPath();x.ellipse(lx,ly+16,9,14,0,0,7);x.fill()}
-    x.shadowBlur=0;
-    var topo=fmt==='story'?190:150;
-    x.textAlign='center';x.fillStyle='#E8BE5C';x.font='600 30px Inter, sans-serif';
-    x.fillText('MURAL DE NATAL · DGMCG'.split('').join(String.fromCharCode(8202)),W/2,topo);
+    for(var i=0;i<40;i++){var px=rnd()*W,py=H*.45+rnd()*H*.55,pr=1.5+rnd()*4;x.fillStyle='rgba(255,220,140,'+(.25+rnd()*.5)+')';x.beginPath();x.arc(px,py,pr,0,7);x.fill()}
+    x.textAlign='center';x.fillStyle='#F3D27A';x.font='600 30px Inter, sans-serif';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=12;
+    x.fillText('MURAL DE NATAL · DGMCG'.split('').join(String.fromCharCode(8202)),W/2,fmt==='story'?96:76);x.shadowBlur=0;
     // cartão
-    var tema=TEMAS[r.tema]||TEMAS.classico,cw=860,pad=56,iw=cw-2*pad;
-    x.font='600 66px Fraunces, Georgia, serif';var ml=linhas(x,r.mensagem,iw);
-    var fs=66;while(ml.length>(foto?5:9)&&fs>40){fs-=4;x.font='600 '+fs+'px Fraunces, Georgia, serif';ml=linhas(x,r.mensagem,iw)}
-    var lh=fs*1.3,fh=0;if(foto){fh=Math.min(iw*foto.height/foto.width,fmt==='story'?620:400)+40}
+    var tema=TEMAS[r.tema]||TEMAS.classico,cw=880,pad=56,iw=cw-2*pad;
+    x.font='600 64px Fraunces, Georgia, serif';var ml=linhas(x,r.mensagem,iw);
+    var fs=64;while(ml.length>(foto?4:7)&&fs>38){fs-=4;x.font='600 '+fs+'px Fraunces, Georgia, serif';ml=linhas(x,r.mensagem,iw)}
+    var lh=fs*1.3,fh2=0;if(foto){fh2=Math.min(iw*foto.height/foto.width,fmt==='story'?440:300)+36}
     var q=String(r.de||'').split(' · '),nome=nomeCurto(q[0]),setor=q.slice(1).join(' · ');
-    var ch=60+fh+56+ml.length*lh+36+56+(setor?46:0)+50;
-    var area=H-topo-(fmt==='story'?320:220),escala=Math.min(1,area/ch);
-    x.save();x.translate(W/2,topo+40+area/2);x.rotate(-.018);x.scale(escala,escala);
+    var ch=58+fh2+52+ml.length*lh+34+52+(setor?44:0)+46;
+    var base=fmt==='story'?H-250:H-150,teto=fmt==='story'?1000:640;if((base-teto)/ch<.8)teto=fmt==='story'?700:380;var area=base-teto,escala=Math.min(1,area/ch),altura=ch*escala;
+    x.save();x.translate(W/2,base-altura/2);x.rotate(-.015);x.scale(escala,escala);
     var cx=-cw/2,cy=-ch/2;
-    x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=50;x.shadowOffsetY=20;rr(x,cx,cy,cw,ch,36);x.fillStyle=tema.fundo;x.fill();x.shadowColor='transparent';
+    x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=60;x.shadowOffsetY=24;rr(x,cx,cy,cw,ch,36);x.fillStyle=tema.fundo;x.fill();x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
     if(tema.pontos){x.save();rr(x,cx,cy,cw,ch,36);x.clip();x.fillStyle='rgba(255,231,160,.8)';for(var a=cx+17;a<cx+cw;a+=34)for(var b=cy+17;b<cy+ch;b+=34){x.beginPath();x.arc(a,b,2,0,7);x.fill()}x.restore()}
     x.fillStyle='#D9A520';x.beginPath();x.arc(0,cy,22,0,7);x.fill();x.fillStyle=tema.pino;x.beginPath();x.arc(0,cy,15,0,7);x.fill();
-    var y=cy+60;x.textAlign='left';
-    if(foto){var fw=iw,fhh=fh-40,sw=foto.width,sh=foto.height,sr=fw/fhh;var sx=0,sy=0;if(sw/sh>sr){sx=(sw-sh*sr)/2;sw=sh*sr}else{sy=(sh-sw/sr)/2;sh=sw/sr}
-      x.save();rr(x,cx+pad,y,fw,fhh,20);x.clip();x.drawImage(foto,sx,sy,sw,sh,cx+pad,y,fw,fhh);x.restore();y+=fh}
-    x.fillStyle=tema.para;x.font='600 34px Inter, sans-serif';x.fillText(('PARA: '+r.para).toUpperCase(),cx+pad,y+34);y+=56;
-    x.fillStyle=tema.texto;x.font='600 '+fs+'px Fraunces, Georgia, serif';ml.forEach(function(l){x.fillText(l,cx+pad,y+fs);y+=lh});y+=36;
-    x.fillStyle=tema.de;x.font='600 40px Inter, sans-serif';x.fillText('De: '+nome,cx+pad,y+40);y+=56;
-    if(setor){x.fillStyle=tema.setor;x.font='500 30px Inter, sans-serif';x.fillText(setor.toUpperCase(),cx+pad,y+30)}
+    var y=cy+58;x.textAlign='left';
+    if(foto){var fw=iw,fhh=fh2-36,sw=foto.width,sh=foto.height,sr=fw/fhh,sx=0,sy=0;if(sw/sh>sr){sx=(sw-sh*sr)/2;sw=sh*sr}else{sy=(sh-sw/sr)/2;sh=sw/sr}
+      x.save();rr(x,cx+pad,y,fw,fhh,20);x.clip();x.drawImage(foto,sx,sy,sw,sh,cx+pad,y,fw,fhh);x.restore();y+=fh2}
+    x.fillStyle=tema.para;x.font='600 32px Inter, sans-serif';x.fillText(('PARA: '+r.para).toUpperCase(),cx+pad,y+32);y+=52;
+    x.fillStyle=tema.texto;x.font='600 '+fs+'px Fraunces, Georgia, serif';ml.forEach(function(l){x.fillText(l,cx+pad,y+fs);y+=lh});y+=34;
+    x.fillStyle=tema.de;x.font='600 38px Inter, sans-serif';x.fillText('De: '+nome,cx+pad,y+38);y+=52;
+    if(setor){x.fillStyle=tema.setor;x.font='500 29px Inter, sans-serif';x.fillText(setor.toUpperCase(),cx+pad,y+29)}
     x.restore();
-    // rodapé
-    x.textAlign='center';var by=H-(fmt==='story'?210:130);
-    x.fillStyle='#FBF7EE';x.font='italic 600 46px Fraunces, Georgia, serif';x.fillText('Deixe o seu recado também',W/2,by);
-    x.fillStyle='#E8BE5C';x.font='600 38px Inter, sans-serif';x.fillText('analistape.github.io/natal/mural',W/2,by+62);
+    x.textAlign='center';var by=H-(fmt==='story'?150:72);
+    x.fillStyle='#FBF7EE';x.font='italic 600 44px Fraunces, Georgia, serif';x.fillText('Deixe o seu recado também',W/2,by);
+    x.fillStyle='#E8BE5C';x.font='600 36px Inter, sans-serif';x.fillText('analistape.github.io/natal/mural',W/2,by+56);
     return c;
   }
   function gerar(){
     var minha=++seq;img.style.opacity=.3;gerando.style.display='flex';blobAtual=null;
     var ff=document.fonts?Promise.all([document.fonts.load('600 66px Fraunces'),document.fonts.load('italic 600 46px Fraunces'),document.fonts.load('600 34px Inter')]).catch(function(){}):Promise.resolve();
-    ff.then(function(){return carregaFoto(atual.foto)}).then(function(foto){
-      if(minha!==seq)return;var c=desenha(atual,formato,foto);
+    ff.then(function(){return Promise.all([carregaFoto(atual.foto),carregaFundo(fundoSel)])}).then(function(v){
+      if(minha!==seq)return;var c=desenha(atual,formato,v[0],v[1]);
       c.toBlob(function(b){if(minha!==seq)return;blobAtual=b;img.src=URL.createObjectURL(b);img.style.opacity=1;gerando.style.display='none'},'image/png');
     });
   }
@@ -729,6 +739,7 @@
   document.getElementById('ptFechar').onclick=fechar;
   caixa.addEventListener('click',function(e){if(e.target===caixa)fechar()});
   document.querySelectorAll('.pt-formato button').forEach(function(b){b.onclick=function(){formato=b.dataset.f;document.querySelectorAll('.pt-formato button').forEach(function(o){o.classList.toggle('on',o===b)});gerar()}});
+  document.querySelectorAll('.pt-fundos button').forEach(function(b){b.onclick=function(){fundoSel=b.dataset.b;document.querySelectorAll('.pt-fundos button').forEach(function(o){o.classList.toggle('on',o===b)});gerar()}});
   function arquivo(){return new File([blobAtual],'recado-natal-dgmcg.png',{type:'image/png'})}
   function baixar(){var a=document.createElement('a');a.href=URL.createObjectURL(blobAtual);a.download='recado-natal-dgmcg.png';document.body.appendChild(a);a.click();a.remove()}
   document.getElementById('ptBaixar').onclick=function(){if(blobAtual)baixar()};
