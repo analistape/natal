@@ -256,7 +256,6 @@
       <li><b>2</b><span>Mande o recado</span></li>
       <li><b>3</b><span>Compartilhe no Zap e no Insta</span></li>
     </ol>
-    <div class="contador" id="contador" style="display:none"><i></i><span id="contaTxt"></span></div>
     <div class="surpresa" id="surpresa">
       <button type="button" class="caixa" id="caixa" aria-label="Abrir o presente de Natal">
         <span class="cx-corpo">
@@ -483,9 +482,6 @@
   }
   function contador(n) {
     surpresa(n);
-    var c = document.getElementById('contador');
-    c.style.display = n ? 'inline-flex' : 'none';
-    document.getElementById('contaTxt').textContent = n + (n === 1 ? ' luz acesa' : ' luzes acesas');
   }
 
   function mostraFechado(horaAbre) {
