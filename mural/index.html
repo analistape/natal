@@ -145,11 +145,12 @@
   .surpresa{flex-wrap:wrap}
   .sp-teaser{position:relative;flex:0 0 100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px rgba(232,190,92,.55),0 10px 28px rgba(0,0,0,.35)}
   .sp-teaser video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .sp-teaser::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.72) 100%);pointer-events:none}
+  .sp-teaser::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 70%,rgba(0,0,0,.25) 100%);pointer-events:none}
   .sp-selo{position:absolute;z-index:1;top:10px;left:12px;font:600 11px Inter,sans-serif;letter-spacing:.14em;color:#FBE3A0}
   .sp-teaser strong{position:absolute;z-index:1;left:14px;right:14px;bottom:10px;font-family:Fraunces,serif;font-size:21px;font-weight:600;color:#FFF6DD;text-shadow:0 2px 10px rgba(0,0,0,.6)}
   .sp-txt strong{font-family:Fraunces,serif;font-size:19px;color:var(--ouro);font-weight:600}
   .sp-txt span{font-size:15px;line-height:1.4;color:#EDE7D6}
+  .sp-txt .sp-fone{font-size:13px;color:#E8BE5C}
   .fita{width:100%;height:auto;margin-top:8px;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
   #spEnche{transition:width 1.6s cubic-bezier(.3,.1,.2,1)}
   .reflexo{animation:reflexo 3.8s ease-in-out infinite}
@@ -265,8 +266,6 @@
     <div class="surpresa" id="surpresa">
       <div class="sp-teaser" id="spTeaser" role="button" tabindex="0" aria-label="Cenas do filme de Natal. Toque para abrir o presente">
         <video src="../presente/teaser_loop.mp4" autoplay muted loop playsinline preload="auto" poster="../retrospectiva/curta_capa.jpg"></video>
-        <span class="sp-selo">CENAS DO NOSSO FILME DE NATAL</span>
-        <strong id="spTitulo">Feito com carinho pela DGMCG. Abra e veja.</strong>
       </div>
       <button type="button" class="caixa" id="caixa" aria-label="Abrir o presente de Natal">
         <span class="cx-corpo">
@@ -278,7 +277,9 @@
         <span class="orbita"><span class="faisca"></span></span>
       </button>
       <div class="sp-txt">
-        <span id="spDica">Toque no presente para abrir. Tem música: melhor com fone de ouvido 🎧. E cada recado enviado enche um pouco esta fita.</span>
+        <strong id="spTitulo">Criamos esta animação para você</strong>
+        <span id="spDica">Um curta de Natal sobre o que a DGMCG faz longe dos holofotes: cada processo conferido e cada contrato acompanhado vira cuidado em hospitais, UPAs e UPAEs de todo Pernambuco, da capital ao Sertão.</span>
+        <span class="sp-fone">🎧 Tem música: melhor com fone de ouvido.</span>
         <span class="caixa-dica" id="spAcao">Toque para abrir</span>
         <svg class="fita" viewBox="0 0 300 40" aria-hidden="true">
           <defs>
@@ -453,8 +454,8 @@
     function estadoAberto() {
       cx.classList.add('aberto');
       cx.setAttribute('aria-label', 'Assistir de novo ao filme de Natal');
-      document.getElementById('spTitulo').textContent = 'O presente foi aberto!';
-      document.getElementById('spDica').textContent = 'Era o nosso filme de Natal (tem música: melhor com fone 🎧). Cada recado enviado continua enchendo esta fita.';
+      document.getElementById('spTitulo').textContent = 'Obrigado por assistir!';
+      document.getElementById('spDica').textContent = 'Por trás de cada processo, tem gente cuidando de gente. É assim, todo dia, que a DGMCG ajuda a saúde a chegar a cada canto de Pernambuco.';
       document.getElementById('spAcao').textContent = 'Toque para assistir de novo';
     }
     if (jaAbriu()) estadoAberto();
