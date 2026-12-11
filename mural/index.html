@@ -110,6 +110,12 @@
   .caixa img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
   .cx-aberto,.cx-tampa{opacity:0}
   .cx-corpo{position:absolute;inset:0;transform-origin:50% 86%;animation:debate 2.4s ease-in-out infinite}
+  @media (hover:hover){
+    .caixa .cx-corpo{animation:none}
+    .caixa .orbita{opacity:0;transition:opacity .3s}
+    .caixa:hover .cx-corpo,.caixa:focus-visible .cx-corpo,.surpresa:has(.sp-teaser:hover) .cx-corpo{animation:debate 2.4s ease-in-out infinite}
+    .caixa:hover .orbita,.caixa:focus-visible .orbita,.surpresa:has(.sp-teaser:hover) .orbita{opacity:1}
+  }
   @keyframes debate{0%,52%,100%{transform:none}56%{transform:rotate(-7deg) translateY(-3px)}60%{transform:rotate(6deg)}64%{transform:rotate(-5deg) translateY(-6px)}68%{transform:rotate(4deg)}72%{transform:rotate(-2deg)}76%{transform:none}84%{transform:translateY(-4px) scaleY(1.03)}88%{transform:none}}
   .orbita{position:absolute;left:50%;top:42%;width:0;height:0;animation:gira 1.7s linear infinite}
   .faisca{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#FFF6CF;box-shadow:0 0 6px 2px #FFE07A,0 0 16px 6px rgba(255,190,60,.7),-14px 0 10px -2px rgba(255,214,102,.55),-26px 0 12px -5px rgba(255,214,102,.3);animation:zigue 1.1s ease-in-out infinite}
@@ -278,9 +284,9 @@
       </button>
       <div class="sp-txt">
         <strong id="spTitulo">Criamos esta animação para você</strong>
-        <span id="spDica">Um curta de Natal sobre o que a DGMCG faz longe dos holofotes: cada processo conferido e cada contrato acompanhado vira cuidado em hospitais, UPAs e UPAEs de todo Pernambuco, da capital ao Sertão.</span>
+        <span id="spDica">Um curta de Natal sobre o que a DGMCG faz longe dos holofotes: cada processo conferido e cada contrato acompanhado vira cuidado em hospitais, UPAs e UPAEs de todo Pernambuco. Por trás de cada processo, tem gente cuidando de gente.</span>
         <span class="sp-fone">🎧 Tem música: melhor com fone de ouvido.</span>
-        <span class="caixa-dica" id="spAcao">Toque para abrir</span>
+        <span class="caixa-dica" id="spAcao">Toque no presente para assistir</span>
         <svg class="fita" viewBox="0 0 300 40" aria-hidden="true">
           <defs>
             <pattern id="estampa" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
@@ -449,16 +455,8 @@
     var ov = document.getElementById('filme'), v = document.getElementById('filmeVideo');
     var VIDEO = '../retrospectiva/curta.mp4';
     var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function jaAbriu() { try { return localStorage.getItem('presente_aberto') === '1'; } catch (e) { return false; } }
-    function marca() { try { localStorage.setItem('presente_aberto', '1'); } catch (e) {} }
-    function estadoAberto() {
-      cx.classList.add('aberto');
-      cx.setAttribute('aria-label', 'Assistir de novo ao filme de Natal');
-      document.getElementById('spTitulo').textContent = 'Obrigado por assistir!';
-      document.getElementById('spDica').textContent = 'Por trás de cada processo, tem gente cuidando de gente. É assim, todo dia, que a DGMCG ajuda a saúde a chegar a cada canto de Pernambuco.';
-      document.getElementById('spAcao').textContent = 'Toque para assistir de novo';
-    }
-    if (jaAbriu()) estadoAberto();
+    // sempre o mesmo texto e a caixa sempre fechada: cada visita pode abrir o presente
+    try { localStorage.removeItem('presente_aberto'); } catch (e) {}
     function carrega() { if (!v.getAttribute('src')) { v.src = VIDEO; v.load(); } }
     function abreFilme(tocando) {
       ov.classList.add('on');
@@ -468,7 +466,7 @@
     }
     function fecha() {
       v.pause(); ov.classList.remove('cresce', 'on'); document.body.style.overflow = '';
-      cx.classList.remove('abrindo', 'estoura'); estadoAberto();
+      cx.classList.remove('abrindo', 'estoura', 'aberto');   // a caixa se fecha de novo
     }
     document.getElementById('filmeFechar').addEventListener('click', fecha);
     ov.addEventListener('click', function (e) { if (e.target === ov) fecha(); });
@@ -481,8 +479,8 @@
       // toca dentro do toque (libera o som no celular), pausa e volta ao início
       var p = v.play();
       if (p && p.then) p.then(function () { if (!ov.classList.contains('on')) { v.pause(); v.currentTime = 0; } }).catch(function () {});
-      if (cx.classList.contains('aberto') || calmo) { marca(); abreFilme(false); return; }
-      ocupado = true; marca();
+      if (calmo) { abreFilme(false); return; }
+      ocupado = true;
       cx.classList.add('abrindo');
       setTimeout(function () { cx.classList.add('aberto', 'estoura'); }, 950);
       setTimeout(function () { ocupado = false; abreFilme(false); }, 1900);
