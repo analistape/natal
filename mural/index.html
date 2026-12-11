@@ -142,6 +142,12 @@
   @media (prefers-reduced-motion:reduce){.cx-corpo,.orbita,.faisca,.caixa-dica{animation:none!important}.faisca{display:none}.filme-in{transition:none}}
   @keyframes balanca{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-12deg)}82%{transform:rotate(10deg)}88%{transform:rotate(-6deg)}94%{transform:rotate(3deg)}}
   .sp-txt{flex:1;display:flex;flex-direction:column;gap:4px}
+  .surpresa{flex-wrap:wrap}
+  .sp-teaser{position:relative;flex:0 0 100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px rgba(232,190,92,.55),0 10px 28px rgba(0,0,0,.35)}
+  .sp-teaser video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .sp-teaser::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.72) 100%);pointer-events:none}
+  .sp-selo{position:absolute;z-index:1;top:10px;left:12px;font:600 11px Inter,sans-serif;letter-spacing:.14em;color:#FBE3A0}
+  .sp-teaser strong{position:absolute;z-index:1;left:14px;right:14px;bottom:10px;font-family:Fraunces,serif;font-size:21px;font-weight:600;color:#FFF6DD;text-shadow:0 2px 10px rgba(0,0,0,.6)}
   .sp-txt strong{font-family:Fraunces,serif;font-size:19px;color:var(--ouro);font-weight:600}
   .sp-txt span{font-size:15px;line-height:1.4;color:#EDE7D6}
   .fita{width:100%;height:auto;margin-top:8px;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
@@ -257,6 +263,11 @@
       <li><b>3</b><span>Compartilhe no Zap e no Insta</span></li>
     </ol>
     <div class="surpresa" id="surpresa">
+      <div class="sp-teaser" id="spTeaser" role="button" tabindex="0" aria-label="Cenas do filme de Natal. Toque para abrir o presente">
+        <video src="../presente/teaser_loop.mp4" autoplay muted loop playsinline preload="auto" poster="../retrospectiva/curta_capa.jpg"></video>
+        <span class="sp-selo">CENAS DO NOSSO FILME DE NATAL</span>
+        <strong id="spTitulo">Feito com carinho pela DGMCG. Abra e veja.</strong>
+      </div>
       <button type="button" class="caixa" id="caixa" aria-label="Abrir o presente de Natal">
         <span class="cx-corpo">
           <img class="cx-fechado" src="../presente/fechado.webp" alt="">
@@ -267,7 +278,6 @@
         <span class="orbita"><span class="faisca"></span></span>
       </button>
       <div class="sp-txt">
-        <strong id="spTitulo">Tem algo aqui querendo sair…</strong>
         <span id="spDica">Toque no presente para abrir. Tem música: melhor com fone de ouvido 🎧. E cada recado enviado enche um pouco esta fita.</span>
         <span class="caixa-dica" id="spAcao">Toque para abrir</span>
         <svg class="fita" viewBox="0 0 300 40" aria-hidden="true">
@@ -425,6 +435,13 @@
   function botaoEscrever() { var a = el('a', 'cta', 'Mandar um recado'); a.href = 'https://analistape.github.io/natal/correio/'; return a; }
 
 
+  /* teaser em loop: tocar nele também abre o presente */
+  (function () {
+    var tz = document.getElementById('spTeaser'); if (!tz) return;
+    var abre = function () { var c = document.getElementById('caixa'); if (c) c.click(); };
+    tz.addEventListener('click', abre);
+    tz.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abre(); } });
+  })();
   /* ===== Presente: a caixa se debate; ao tocar, abre e o filme começa ===== */
   (function () {
     var cx = document.getElementById('caixa'); if (!cx) return;
