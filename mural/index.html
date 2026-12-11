@@ -36,7 +36,8 @@
   .p{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#FFE7A0;box-shadow:0 0 8px 2px rgba(255,214,102,.7);opacity:0;animation:sobe linear infinite}
   @keyframes sobe{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}85%{opacity:.6}100%{transform:translate(var(--dx),-110vh);opacity:0}}
   /* recados */
-  .mural{columns:300px;column-gap:20px;max-width:1400px;margin:26px auto 0;padding:0 18px 40px}
+  .mural{display:flex;gap:20px;align-items:flex-start;max-width:1400px;margin:26px auto 0;padding:0 18px 40px}
+  .mural-col{flex:1;min-width:0}
   .recado{--rot:0deg;break-inside:avoid;display:inline-block;width:100%;background:var(--creme);color:var(--tinta);border-radius:14px;padding:16px 14px 18px;margin:12px 0 12px;box-shadow:0 8px 22px rgba(0,0,0,.25);position:relative;opacity:0;animation:entra .8s ease forwards}
   .recado:nth-child(3n+1){--rot:-1deg} .recado:nth-child(3n+2){--rot:.8deg}
   .recado.ja{animation:none;opacity:1;transform:rotate(var(--rot))}
@@ -178,6 +179,7 @@
   @keyframes flashFoto{0%,78%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1.6)}92%,100%{opacity:0;transform:scale(2.2)}}
   @keyframes mira{0%,70%,100%{transform:translateY(0)}76%{transform:translateY(-2px) rotate(-3deg)}84%{transform:translateY(1px)}}
   @media (prefers-reduced-motion: reduce){.flash-foto,.fotografo .maq{animation:none}}
+  .selo-novo{background:linear-gradient(135deg,#FFF6DD,#8FD6A0)!important;color:#0E3B22!important}
   .selo-top{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#FBE3A0,#D9A520);color:#4E0A18;font:700 12px Inter,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.2)}
   .reacoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-right:46px}
   .reac{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(0,0,0,.04);font:600 13px Inter,sans-serif;color:inherit;cursor:pointer;transition:transform .15s}
@@ -601,6 +603,7 @@
     var c = el('article', cls + ' tema-' + (r.tema || 'classico'));
     c.appendChild(el('span', 'pino'));
     if (r.maisCurtido && cls.indexOf('destaque') < 0) c.appendChild(el('div', 'selo-top', '🔥 O mais curtido do mural'));
+    else if (r.maisNovo && cls.indexOf('destaque') < 0) c.appendChild(el('div', 'selo-top selo-novo', '✨ Chegou agora: recado novo'));
     if (r.tema === 'festao') {
       var fz = el('div', 'festao'); var novo = cls.indexOf(' ja') < 0;
       fz.innerHTML = festaoSVG(novo); c.appendChild(fz);
@@ -625,20 +628,36 @@
     return c;
   }
 
+  var ultimosItens = [];
+  function colunasMural() {
+    var w = Math.min(window.innerWidth, 1400) - 36;
+    return Math.max(1, Math.floor((w + 20) / 320));
+  }
   function mostraGrade(itens) {
+    ultimosItens = itens;
     var primeira = vistos === null, novos = {};
-    var grade = el('div', 'mural');
+    var grade = el('div', 'mural'), n = colunasMural(), cols = [];
+    for (var j = 0; j < n; j++) { cols.push(el('div', 'mural-col')); grade.appendChild(cols[j]); }
+    // a ordem corre da esquerda para a direita: 1º e 2º ficam lado a lado
     itens.forEach(function (r, k) {
       var cls = 'recado';
       if (!primeira) cls += vistos[chave(r)] ? ' ja' : ' novo';
       var c = cartao(r, cls);
       if (primeira) c.style.animationDelay = Math.min(k * 0.09, 1.5) + 's';
-      grade.appendChild(c);
+      cols[k % n].appendChild(c);
       novos[chave(r)] = 1;
     });
     vistos = novos;
     conteudo.innerHTML = ''; conteudo.appendChild(grade);
   }
+  var colsAtual = colunasMural(), tResize = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(tResize);
+    tResize = setTimeout(function () {
+      var n = colunasMural();
+      if (n !== colsAtual && ultimosItens.length && !MODO_TV) { colsAtual = n; mostraGrade(ultimosItens); }
+    }, 250);
+  });
 
   function mostraTV(itens) {
     var i = 0;
@@ -657,7 +676,14 @@
     contador(itens.length);
     var nova = itens.map(chave).join('#');
     itens.forEach(function (r) { if (r.id && r.reacoes) atualizaContagens(r.id, r.reacoes); });
-    if (itens[0]) itens[0].maisCurtido = (itens[0].total || 0) > 0;
+    // ordem: 1º o mais curtido; depois do mais novo para o mais antigo
+    var tempo = function (r) { var n = Number(r.id); return isFinite(n) ? n : 0; };
+    var topo = null;
+    itens.forEach(function (r) { r.maisCurtido = false; r.maisNovo = false; if ((r.total || 0) > 0 && (!topo || r.total > topo.total)) topo = r; });
+    var resto = itens.filter(function (r) { return r !== topo; }).sort(function (a, b) { return tempo(b) - tempo(a); });
+    itens = (topo ? [topo] : []).concat(resto);
+    if (topo) topo.maisCurtido = true;
+    if (resto[0]) resto[0].maisNovo = true;
     if (nova === assinatura) return;           // nada mudou: não refaz a animação
     assinatura = nova;
     if (!itens.length) {
