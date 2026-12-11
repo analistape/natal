@@ -1085,11 +1085,12 @@
   </div>
   <div class="cam-base">
     <div class="cam-filtros" id="camNatal" role="group" aria-label="Filtros de Natal">
+      <button type="button" data-f="livre" aria-pressed="true">📷 Sem moldura</button>
       <button type="button" data-f="globo">🔮 Dentro do globo de neve</button>
       <button type="button" data-f="caixa">🎁 Bonequinho colecionável</button>
       <button type="button" data-f="arvore">🎄 Árvore DGMCG e Noel</button>
       <button type="button" data-f="boneco">⛄ Abraço do Boneco de Neve</button>
-      <button type="button" data-f="sus" aria-pressed="true">🤳 Selfie com Zé Gotinha</button>
+      <button type="button" data-f="sus">🤳 Selfie com Zé Gotinha</button>
       <button type="button" data-f="quebranozes">✉️ Carteiro quebra‑nozes</button>
       <button type="button" data-f="neve">❄ Neve</button>
       <button type="button" data-f="luzes">💡 Luzinhas</button>
@@ -1112,26 +1113,35 @@
     <div class="cam-erro" id="camErro"></div>
   </div>
   <div class="cam-camada" id="camIApainel">
-    <h3 class="ia-tit">✨ Vire desenho 3D, igual ao nosso curta</h3>
-    <ol class="ia-passos">
-      <li>Toque em <b>Enviar para a IA</b> e escolha o <b>Gemini</b> ou o <b>ChatGPT</b> do seu celular. A foto e o pedido vão juntos.</li>
-      <li>Se o pedido não aparecer escrito lá, é só colar: ele já fica copiado.</li>
-      <li>Quando a IA devolver o desenho, salve a imagem e anexe no seu recado.</li>
-    </ol>
-    <button type="button" class="cam-bt v" id="iaEnviar">✨ Enviar para a IA</button>
-    <div class="ia-linha">
-      <a class="cam-bt b" id="iaGemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir o Gemini</a>
-      <a class="cam-bt b" id="iaChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir o ChatGPT</a>
+    <h3 class="ia-tit">✨ Sua foto em desenho 3D</h3>
+    <p class="ia-sub">3 passos rápidos. 📱 Funciona melhor no celular.</p>
+    <div class="ia-passo" id="iaP1">
+      <span class="ia-n">1</span>
+      <div><b>Guarde a sua foto</b><small>No celular, escolha "Salvar imagem".</small></div>
+      <button type="button" class="ia-bt" id="iaSalvar">Salvar foto</button>
     </div>
-    <button type="button" class="cam-bt b" id="iaCopiar">Copiar o pedido</button>
-    <button type="button" class="cam-bt b" id="iaVoltar">Voltar</button>
+    <div class="ia-passo" id="iaP2">
+      <span class="ia-n">2</span>
+      <div><b>Copie o pedido mágico</b><small>É o texto que diz à IA como desenhar você.</small></div>
+      <button type="button" class="ia-bt" id="iaCopiar">Copiar</button>
+    </div>
+    <div class="ia-passo" id="iaP3">
+      <span class="ia-n">3</span>
+      <div><b>Abra uma IA, anexe a foto e cole o pedido</b><small>Toque no <b>+</b> ou no clipe 📎, escolha a foto, cole o texto e envie.</small></div>
+    </div>
+    <div class="ia-linha">
+      <a class="ia-bt grande" id="iaGemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir o Gemini</a>
+      <a class="ia-bt grande" id="iaChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir o ChatGPT</a>
+    </div>
     <p class="ia-ok" id="iaOk" aria-live="polite"></p>
+    <p class="ia-fim">Quando o desenho ficar pronto, salve e volte aqui para mandar no seu recado. 💌</p>
+    <button type="button" class="cam-bt b" id="iaVoltar">Voltar</button>
   </div>
   <div class="cam-camada" id="camResultado">
     <img id="camFoto" alt="Sua foto com o filtro de Natal">
     <p class="cam-dica">Ficou ótima! Agora mande junto com um recado de Natal e compartilhe no WhatsApp e no Instagram. ✨</p>
     <button type="button" class="cam-bt v" id="camUsar">✉️ Usar no meu recado</button>
-    <button type="button" class="cam-bt ia" id="camIA">✨ Virar desenho 3D com IA</button>
+    <button type="button" class="cam-bt ia" id="camIA">✨ Virar desenho 3D com IA <small style="font-weight:500;opacity:.8">· melhor no celular</small></button>
     <button type="button" class="cam-bt b" id="camPartilhar">Compartilhar (Instagram, Status…)</button>
     <button type="button" class="cam-bt b" id="camDenovo">Tirar outra</button>
   </div>
@@ -1168,10 +1178,18 @@
   .cam-bt.b{background:transparent;color:#FBF7EE;border:1.5px solid rgba(251,247,238,.5)}
   .cam-dica{max-width:360px;margin:0;font-size:15px;line-height:1.45;color:#FFF1C9}
   .cam-erro{color:#FFB4B4;font-size:14px;max-width:340px}
-  #camIApainel{display:none;z-index:6;overflow:auto}
+  #camIApainel{display:none;z-index:6;overflow:auto;justify-content:flex-start;padding-top:22px;padding-bottom:22px}
   .ia-tit{margin:0 0 6px;font:600 22px Fraunces,Georgia,serif;color:#FBF7EE;text-align:center}
-  .ia-passos{max-width:420px;margin:0 0 6px;padding-left:22px;color:#FBF7EE;font:400 15px/1.45 Inter,sans-serif;text-align:left}
-  .ia-passos li{margin:6px 0}
+  .ia-sub{margin:-2px 0 6px;color:#E8BE5C;font:600 14px Inter,sans-serif;text-align:center}
+  .ia-passo{display:flex;align-items:center;gap:12px;width:100%;max-width:440px;padding:12px 14px;border-radius:14px;background:rgba(251,247,238,.07);border:1px solid rgba(232,190,92,.35);box-sizing:border-box;color:#FBF7EE;font:400 15px/1.35 Inter,sans-serif;text-align:left}
+  .ia-passo>div{flex:1}
+  .ia-passo small{display:block;margin-top:2px;font-size:13px;color:#DCD3BE}
+  .ia-passo.feito{border-color:#8FD6A0;background:rgba(143,214,160,.12)}
+  .ia-passo.feito .ia-n{background:#8FD6A0;color:#0E3B22}
+  .ia-n{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#E8BE5C;color:#1F2414;font:700 15px Inter,sans-serif}
+  .ia-bt{flex:0 0 auto;min-height:42px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(135deg,#FBE3A0,#D9A520);color:#4E0A18;font:700 14px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .ia-bt.grande{min-height:50px;flex:1;min-width:150px;font-size:15px}
+  .ia-fim{max-width:420px;margin:0;color:#DCD3BE;font:400 13px/1.4 Inter,sans-serif;text-align:center}
   .ia-linha{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
   .ia-linha .cam-bt{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .ia-ok{min-height:20px;margin:4px 0 0;color:#E8BE5C;font:600 14px Inter,sans-serif;text-align:center}
@@ -1185,7 +1203,7 @@
   var W = 1080, H = 1440;
   var $ = function (id) { return document.getElementById(id); };
   var cam = $('camera'), tela = $('camTela'), g = tela.getContext('2d'), video = $('camVideo');
-  var filtro = 'sus', ladoDir = true, frente = true, fluxo = null, rodando = false, blobFoto = null, canvasFoto = null;
+  var filtro = 'livre', ladoDir = true, frente = true, fluxo = null, rodando = false, blobFoto = null, canvasFoto = null;
   var sus = new Image(); sus.src = '../assets/sus.png';
   var nozes = new Image(); nozes.src = 'arte/globo.jpg';
   var boneco = new Image(); boneco.src = 'arte/boneco_neve.webp';
@@ -1346,6 +1364,7 @@
   var susSelfie = new Image(); susSelfie.src = '../assets/sus_selfie.webp';
   var susSelfieEsq = new Image(); susSelfieEsq.src = '../assets/sus_selfie_esq.webp';
   var semGuia = false, tFiltroSus = -1, ultFiltro = '';
+  FX.livre = function () {};   // câmera livre, sem moldura
   FX.sus = function (t) {
     brilhosLeves(t);
     if (frente) {
@@ -1505,6 +1524,7 @@
   function rotuloVirar() { $('camVirar').textContent = frente ? '⟲ Câmera traseira' : '⟲ Câmera frontal'; }
   $('camVirar').onclick = function () { frente = !frente; rotuloVirar(); abreCamera().catch(function () { frente = !frente; rotuloVirar(); abreCamera(); }); };
   $('camLado').onclick = function () { ladoDir = !ladoDir; ultFiltro = ''; };
+  $('camLado').style.visibility = 'hidden';   // começa na câmera livre
   var bts = document.querySelectorAll('.cam-filtros button');
   bts.forEach(function (b) { b.onclick = function () {
     bts.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); filtro = b.dataset.f;
@@ -1535,28 +1555,40 @@
   var PROMPT_MAE = 'Transforme as pessoas desta foto em personagens de animação 3D, no estilo de um filme de animação de Natal: pele com textura suave, olhos expressivos, cores quentes e iluminação aconchegante. ' +
     'Mantenha cada pessoa reconhecível: o mesmo rosto, formato do rosto, tom de pele, cabelo, óculos, acessórios e roupas. Não mude idade, etnia nem o corpo de ninguém. ' +
     'Mantenha o mesmo enquadramento e os enfeites de Natal da foto (moldura, personagens e luzes), também em 3D. Não acrescente textos. Imagem em alta resolução.';
+  function feito(id) { var e = $(id); if (e) { e.classList.add('feito'); e.querySelector('.ia-n').textContent = '✓'; } }
   function copiaPrompt() {
-    var ok = function () { $('iaOk').textContent = 'Pedido copiado. É só colar na IA, junto com a foto.'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(PROMPT_MAE).then(ok).catch(function () {});
-    var t = document.createElement('textarea'); t.value = PROMPT_MAE; document.body.appendChild(t); t.select();
+    var ok = function () { feito('iaP2'); $('iaOk').textContent = 'Pedido copiado! Agora é só colar na IA.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(PROMPT_MAE).then(ok).catch(function () { copiaAntigo(ok); });
+    copiaAntigo(ok);
+  }
+  function copiaAntigo(ok) {
+    var t = document.createElement('textarea'); t.value = PROMPT_MAE; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99999);
     try { document.execCommand('copy'); ok(); } catch (e) {} t.remove();
   }
-  $('iaChatGPT').href = 'https://chatgpt.com/?q=' + encodeURIComponent(PROMPT_MAE);
-  $('camIA').onclick = function () { $('iaOk').textContent = ''; $('camIApainel').style.display = 'flex'; };
-  $('iaVoltar').onclick = function () { $('camIApainel').style.display = 'none'; };
-  $('iaCopiar').onclick = copiaPrompt;
-  $('iaGemini').onclick = copiaPrompt;
-  $('iaEnviar').onclick = function () {
+  function salvaFoto() {
     if (!blobFoto) return;
-    copiaPrompt();
-    var arq = new File([blobFoto], 'natal-dgmcg.jpg', { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [arq] })) {
-      navigator.share({ files: [arq], text: PROMPT_MAE }).catch(function () {});
+    var arq = new File([blobFoto], 'minha-foto-natal.jpg', { type: 'image/jpeg' });
+    var movel = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (movel && navigator.canShare && navigator.canShare({ files: [arq] })) {
+      navigator.share({ files: [arq] }).then(function () { feito('iaP1'); }).catch(function () {});
     } else {
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blobFoto); a.download = 'natal-dgmcg.jpg'; document.body.appendChild(a); a.click(); a.remove();
-      $('iaOk').textContent = 'Foto salva e pedido copiado. Abra o Gemini ou o ChatGPT, anexe a foto e cole o pedido.';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blobFoto); a.download = 'minha-foto-natal.jpg';
+      document.body.appendChild(a); a.click(); a.remove(); feito('iaP1');
+      $('iaOk').textContent = 'Foto salva na pasta de downloads.';
     }
+  }
+  $('iaChatGPT').href = 'https://chatgpt.com/?q=' + encodeURIComponent(PROMPT_MAE);
+  $('camIA').onclick = function () {
+    $('iaOk').textContent = '';
+    ['iaP1', 'iaP2'].forEach(function (id, i) { var e = $(id); e.classList.remove('feito'); e.querySelector('.ia-n').textContent = String(i + 1); });
+    $('camIApainel').style.display = 'flex';
   };
+  $('iaVoltar').onclick = function () { $('camIApainel').style.display = 'none'; };
+  $('iaSalvar').onclick = salvaFoto;
+  $('iaCopiar').onclick = copiaPrompt;
+  $('iaGemini').onclick = function () { copiaPrompt(); };   // o Gemini não recebe o texto pelo link: vai copiado
+  $('iaChatGPT').onclick = function () { copiaPrompt(); };
   $('camDenovo').addEventListener('click', function () { $('camIApainel').style.display = 'none'; });
 
   if (location.hash === '#filtro') setTimeout(window.abrirFiltro, 300);
