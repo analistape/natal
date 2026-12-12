@@ -181,7 +181,30 @@
   @media (prefers-reduced-motion: reduce){.flash-foto,.fotografo .maq{animation:none}}
   .selo-novo{background:linear-gradient(135deg,#FFF6DD,#8FD6A0)!important;color:#0E3B22!important}
   .selo-top{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#FBE3A0,#D9A520);color:#4E0A18;font:700 12px Inter,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.2)}
-  .reacoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-right:46px}
+  .coments{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.18)}
+  .tema-vermelho .coments,.tema-verde .coments,.tema-noite .coments,.tema-festao .coments{border-top-color:rgba(255,255,255,.25)}
+  .com-abre{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(0,0,0,.14);background:rgba(0,0,0,.05);color:inherit;font:700 13px Inter,sans-serif;cursor:pointer}
+  .tema-vermelho .com-abre,.tema-verde .com-abre,.tema-noite .com-abre,.tema-festao .com-abre{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1)}
+  .com-painel{margin-top:10px}
+  .com-lista{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+  .com-lista li{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.05);font:400 14px/1.4 Inter,sans-serif}
+  .tema-vermelho .com-lista li,.tema-verde .com-lista li,.tema-noite .com-lista li,.tema-festao .com-lista li{background:rgba(255,255,255,.1)}
+  .com-lista b{font-weight:700}
+  .com-lista small{display:block;margin-top:2px;font-size:11px;opacity:.65}
+  .com-vazio{font:400 13px Inter,sans-serif;opacity:.75;margin:0 0 8px}
+  .com-form textarea,.com-form input[type=text],.com-form input[type=email]{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1F2414;padding:9px 10px;font:400 14px Inter,sans-serif;margin-bottom:8px}
+  .com-form textarea{min-height:64px;resize:vertical}
+  .com-aviso{font:400 12px/1.45 Inter,sans-serif;margin:0 0 8px;opacity:.9}
+  .com-check{display:flex;gap:8px;align-items:flex-start;font:400 12px/1.4 Inter,sans-serif;margin-bottom:8px}
+  .com-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .com-quem{font:400 12px Inter,sans-serif;opacity:.8}
+  .com-quem button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+  .com-env{min-height:38px;padding:0 16px;border-radius:10px;border:0;background:#B3121F;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}
+  .tema-vermelho .com-env{background:#E8BE5C;color:#3A0B10}
+  .com-erro{font:600 12px Inter,sans-serif;color:#B3121F;margin:6px 0 0}
+  .tema-vermelho .com-erro,.tema-verde .com-erro,.tema-noite .com-erro,.tema-festao .com-erro{color:#FBE3A0}
+  .reacoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+  .reacoes .btn-partilha{position:static;margin-left:auto;flex:0 0 38px}
   .reac{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(0,0,0,.04);font:600 13px Inter,sans-serif;color:inherit;cursor:pointer;transition:transform .15s}
   .reac span{font-size:16px;line-height:1}
   .reac span.txt{font:800 13px Inter,sans-serif;letter-spacing:.02em}
@@ -599,6 +622,84 @@
     REACOES.forEach(function (q) { var b = bs[q[0]]; if (!b) return; var n = reac[q[0]] || 0; b.dataset.n = n; pintaBotao(b, n, minhas[id] && minhas[id][q[0]]); });
   }
 
+
+  /* ===== comentários: ilimitados; nome e e-mail pedidos uma vez (o e-mail não aparece no mural) ===== */
+  var comAbertos = {}, blocosCom = {};
+  function eu() { try { return JSON.parse(localStorage.getItem('correio_comentarista') || 'null'); } catch (e) { return null; } }
+  function guardaEu(o) { try { localStorage.setItem('correio_comentarista', JSON.stringify(o)); } catch (e) {} }
+  function blocoComentarios(r) {
+    var box = el('div', 'coments'); box.addEventListener('click', function (e) { e.stopPropagation(); });
+    var lista = r.comentarios ? r.comentarios.slice() : [];
+    var abre = el('button', 'com-abre'); abre.type = 'button';
+    var painel = el('div', 'com-painel'); painel.hidden = !comAbertos[r.id];
+    function rotulo() { abre.textContent = '💬 ' + (lista.length ? lista.length + (lista.length === 1 ? ' comentário' : ' comentários') : 'Comentar'); }
+    abre.onclick = function () { comAbertos[r.id] = painel.hidden; painel.hidden = !painel.hidden; if (!painel.hidden) desenha(); };
+    var ul = el('ul', 'com-lista'), vazio = el('p', 'com-vazio', 'Seja a primeira pessoa a comentar este recado.');
+    var form = el('div', 'com-form');
+    function desenhaLista() {
+      ul.innerHTML = '';
+      lista.forEach(function (c) {
+        var li = el('li'); li.appendChild(el('b', null, c.nome + ': ')); li.appendChild(document.createTextNode(c.texto));
+        if (c.quando) li.appendChild(el('small', null, c.quando)); ul.appendChild(li);
+      });
+      vazio.hidden = lista.length > 0;
+    }
+    function desenhaForm() {
+      form.innerHTML = '';
+      var quem = eu(), erro = el('p', 'com-erro'); erro.hidden = true;
+      if (!quem) {
+        form.appendChild(el('p', 'com-aviso', 'Para comentar, informe seu nome e e-mail só desta vez. Eles ficam guardados na lista da DGMCG apenas para sabermos quem comentou. Seu nome aparece junto do comentário; o e-mail não aparece no mural.'));
+        var n = el('input'); n.type = 'text'; n.placeholder = 'Nome e sobrenome'; n.maxLength = 40; n.autocomplete = 'name';
+        var m = el('input'); m.type = 'email'; m.placeholder = 'Seu e-mail'; m.maxLength = 120; m.autocomplete = 'email';
+        var lb = el('label', 'com-check'); var ck = el('input'); ck.type = 'checkbox';
+        lb.appendChild(ck); lb.appendChild(el('span', null, 'Concordo que meu nome e e-mail fiquem guardados na lista de comentários da DGMCG.'));
+        var ok = el('button', 'com-env', 'Continuar'); ok.type = 'button';
+        ok.onclick = function () {
+          var nome = n.value.trim(), email = m.value.trim();
+          if (nome.length < 2) { erro.textContent = 'Informe seu nome.'; erro.hidden = false; return; }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erro.textContent = 'Informe um e-mail válido.'; erro.hidden = false; return; }
+          if (!ck.checked) { erro.textContent = 'Marque a concordância para continuar.'; erro.hidden = false; return; }
+          guardaEu({ nome: nome, email: email }); desenhaForm();
+          var t = form.querySelector('textarea'); if (t) t.focus();
+        };
+        [n, m, lb, ok, erro].forEach(function (x) { form.appendChild(x); });
+        return;
+      }
+      var ta = el('textarea'); ta.placeholder = 'Escreva um comentário…'; ta.maxLength = 500;
+      var linha = el('div', 'com-linha');
+      var qs = el('span', 'com-quem'); qs.appendChild(document.createTextNode('Comentando como ' + quem.nome + ' · '));
+      var troca = el('button', null, 'trocar'); troca.type = 'button';
+      troca.onclick = function () { try { localStorage.removeItem('correio_comentarista'); } catch (e) {} desenhaForm(); };
+      qs.appendChild(troca);
+      var env = el('button', 'com-env', 'Enviar'); env.type = 'button';
+      env.onclick = function () {
+        var texto = ta.value.trim();
+        if (!texto) { erro.textContent = 'Escreva o comentário.'; erro.hidden = false; return; }
+        env.disabled = true; env.textContent = 'Enviando…'; erro.hidden = true;
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ acao: 'comentar', id: r.id, nome: quem.nome, email: quem.email, texto: texto, consentimento: true }) })
+          .then(function (x) { return x.json(); })
+          .then(function (res) {
+            env.disabled = false; env.textContent = 'Enviar';
+            if (!res.ok) { erro.textContent = res.erro || 'Não foi possível comentar agora.'; erro.hidden = false; return; }
+            lista.push(res.comentario || { nome: quem.nome, texto: texto, quando: 'agora' });
+            ta.value = ''; desenhaLista(); rotulo();
+          })
+          .catch(function () { env.disabled = false; env.textContent = 'Enviar'; erro.textContent = 'Sem conexão. Tente de novo.'; erro.hidden = false; });
+      };
+      linha.appendChild(qs); linha.appendChild(env);
+      [ta, linha, erro].forEach(function (x) { form.appendChild(x); });
+    }
+    function desenha() { desenhaLista(); if (!form.childNodes.length) desenhaForm(); }
+    painel.appendChild(ul); painel.appendChild(vazio); painel.appendChild(form);
+    box.appendChild(abre); box.appendChild(painel);
+    rotulo(); if (!painel.hidden) desenha();
+    blocosCom[r.id] = function (novos) {          // atualização vinda do servidor (a cada minuto)
+      if (!novos || novos.length <= lista.length) return;
+      lista = novos.slice(); rotulo(); if (!painel.hidden) desenhaLista();
+    };
+    return box;
+  }
   function cartao(r, cls) {
     var c = el('article', cls + ' tema-' + (r.tema || 'classico'));
     c.appendChild(el('span', 'pino'));
@@ -618,13 +719,15 @@
     txt.appendChild(el('div', 'de', 'De: ' + nomeCurto(q[0])));
     if (q[1]) txt.appendChild(el('div', 'setor', q.slice(1).join(' · ')));
     if (txt !== c) c.appendChild(txt);
-    if (cls.indexOf('destaque') < 0 && r.id) c.appendChild(barraReacoes(r));
+    var barra = (cls.indexOf('destaque') < 0 && r.id) ? barraReacoes(r) : null;
+    if (barra) c.appendChild(barra);
     if (cls.indexOf('destaque') < 0) {
       var bt = el('button', 'btn-partilha'); bt.type = 'button'; bt.setAttribute('aria-label', 'Compartilhar este recado no Instagram');
       bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
       bt.onclick = function (e) { e.stopPropagation(); if (window.compartilharRecado) window.compartilharRecado(r); };
-      c.appendChild(bt);
+      (barra || c).appendChild(bt);   // o botão fica na mesma linha das reações
     }
+    if (barra && !MODO_TV) c.appendChild(blocoComentarios(r));
     return c;
   }
 
@@ -675,7 +778,7 @@
     clearInterval(timerRelogio);
     contador(itens.length);
     var nova = itens.map(chave).join('#');
-    itens.forEach(function (r) { if (r.id && r.reacoes) atualizaContagens(r.id, r.reacoes); });
+    itens.forEach(function (r) { if (r.id && r.reacoes) atualizaContagens(r.id, r.reacoes); if (r.id && blocosCom[r.id]) blocosCom[r.id](r.comentarios); });
     // ordem: 1º o mais curtido; depois do mais novo para o mais antigo
     var tempo = function (r) { var n = Number(r.id); return isFinite(n) ? n : 0; };
     var topo = null;
@@ -1371,15 +1474,15 @@
       // selfie: o bonequinho encosta o rosto no da pessoa, lado a lado
       var im = ladoDir ? susSelfie : susSelfieEsq;
       if (im.complete && im.naturalWidth) {
-        var w = W * 1.02, h = w, bal = Math.sin(t * 1.3) * 0.008;
-        var x = ladoDir ? W * 0.72 - w * 0.5 : W * 0.28 - w * 0.5, y = H - h;
+        var w = W * 0.80, h = w, bal = Math.sin(t * 1.3) * 0.008;
+        var x = ladoDir ? W * 0.75 - w * 0.5 : W * 0.25 - w * 0.5, y = H - h;
         g.save(); g.translate(x + w / 2, y + h); g.rotate(ladoDir ? -bal : bal);
         g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 26; g.drawImage(im, -w / 2, -h, w, h); g.restore();
       }
       if (ultFiltro !== 'sus') { tFiltroSus = t; }
       var dt = t - tFiltroSus, a = dt < 6 ? Math.min(1, dt / 0.4) * Math.min(1, (6 - dt) / 0.8) : 0;
       if (a > 0 && !semGuia) {
-        var gx = ladoDir ? W * 0.27 : W * 0.73, gy = H * 0.5;
+        var gx = ladoDir ? W * 0.36 : W * 0.64, gy = H * 0.46;
         g.save(); g.globalAlpha = a; g.setLineDash([16, 14]); g.lineWidth = 5; g.strokeStyle = '#E8BE5C';
         g.beginPath(); g.ellipse(gx, gy, W * 0.19, H * 0.17, ladoDir ? 0.12 : -0.12, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
         g.font = '600 30px Inter, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#FBF7EE'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8;
