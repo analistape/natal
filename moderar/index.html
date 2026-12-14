@@ -19,7 +19,7 @@ button{border:0;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:
 </style></head><body>
 <header><h1>Moderação do Mural</h1><p>Aprove ou exclua os recados do mural</p></header>
 <div class="wrap">
-  <div class="box" id="login"><label>Senha de moderação</label><input id="senha" type="password" autocomplete="current-password">
+  <div class="box" id="login"><label>Código de moderação</label><input id="senha" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc">
     <div style="margin-top:12px"><button class="pri" id="entrar">Entrar</button></div><div class="aviso" id="erroLogin"></div></div>
   <div id="painel" style="display:none">
     <div class="abas"><button data-f="pend" class="on">Pendentes</button><button data-f="aprov">No mural</button><button data-f="todos">Todos</button><button data-f="com">Comentários</button>

@@ -623,7 +623,7 @@
   }
 
 
-  /* ===== comentários: ilimitados; nome e e-mail pedidos uma vez (o e-mail não aparece no mural) ===== */
+  /* ===== comentários: ilimitados; nome pedido uma vez ===== */
   var comAbertos = {}, blocosCom = {};
   function eu() { try { return JSON.parse(localStorage.getItem('correio_comentarista') || 'null'); } catch (e) { return null; } }
   function guardaEu(o) { try { localStorage.setItem('correio_comentarista', JSON.stringify(o)); } catch (e) {} }
@@ -648,21 +648,16 @@
       form.innerHTML = '';
       var quem = eu(), erro = el('p', 'com-erro'); erro.hidden = true;
       if (!quem) {
-        form.appendChild(el('p', 'com-aviso', 'Para comentar, informe seu nome e e-mail só desta vez. Eles ficam guardados na lista da DGMCG apenas para sabermos quem comentou. Seu nome aparece junto do comentário; o e-mail não aparece no mural.'));
-        var n = el('input'); n.type = 'text'; n.placeholder = 'Nome e sobrenome'; n.maxLength = 40; n.autocomplete = 'name';
-        var m = el('input'); m.type = 'email'; m.placeholder = 'Seu e-mail'; m.maxLength = 120; m.autocomplete = 'email';
-        var lb = el('label', 'com-check'); var ck = el('input'); ck.type = 'checkbox';
-        lb.appendChild(ck); lb.appendChild(el('span', null, 'Concordo que meu nome e e-mail fiquem guardados na lista de comentários da DGMCG.'));
+        form.appendChild(el('p', 'com-aviso', 'Para comentar, escreva seu nome. Ele aparece junto do comentário.'));
+        var n = el('input'); n.type = 'text'; n.placeholder = 'Nome e sobrenome'; n.maxLength = 40; n.autocomplete = 'off';
         var ok = el('button', 'com-env', 'Continuar'); ok.type = 'button';
         ok.onclick = function () {
-          var nome = n.value.trim(), email = m.value.trim();
+          var nome = n.value.trim();
           if (nome.length < 2) { erro.textContent = 'Informe seu nome.'; erro.hidden = false; return; }
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erro.textContent = 'Informe um e-mail válido.'; erro.hidden = false; return; }
-          if (!ck.checked) { erro.textContent = 'Marque a concordância para continuar.'; erro.hidden = false; return; }
-          guardaEu({ nome: nome, email: email }); desenhaForm();
+          guardaEu({ nome: nome }); desenhaForm();
           var t = form.querySelector('textarea'); if (t) t.focus();
         };
-        [n, m, lb, ok, erro].forEach(function (x) { form.appendChild(x); });
+        [n, ok, erro].forEach(function (x) { form.appendChild(x); });
         return;
       }
       var ta = el('textarea'); ta.placeholder = 'Escreva um comentário…'; ta.maxLength = 500;
@@ -677,7 +672,7 @@
         if (!texto) { erro.textContent = 'Escreva o comentário.'; erro.hidden = false; return; }
         env.disabled = true; env.textContent = 'Enviando…'; erro.hidden = true;
         fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ acao: 'comentar', id: r.id, nome: quem.nome, email: quem.email, texto: texto, consentimento: true }) })
+          body: JSON.stringify({ acao: 'comentar', id: r.id, nome: quem.nome, texto: texto, consentimento: true }) })
           .then(function (x) { return x.json(); })
           .then(function (res) {
             env.disabled = false; env.textContent = 'Enviar';
