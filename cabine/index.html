@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cabine — De coração aberto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b1c;--ouro:#f5c878;--txt:#f3ecdf;--mut:#9aa0b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Montserrat,system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% 20%,#16204a 0%,var(--bg) 65%);overflow:hidden}
+#stars{position:fixed;inset:0;pointer-events:none}
+.tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px 26px calc(32px + env(safe-area-inset-bottom));text-align:center;gap:22px}
+.tela.on{display:flex;animation:in .9s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+h1{font-family:Lora,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.25}
+.q{font-family:Lora,serif;font-style:italic;font-size:30px;line-height:1.35;max-width:560px}
+p{font-size:16px;line-height:1.6;color:#d8d2c6;max-width:520px}
+.mut{color:var(--mut);font-size:13px}
+.ouro{color:var(--ouro)}
+button{font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius:40px;padding:16px 30px;cursor:pointer;transition:.3s}
+.b1{background:var(--ouro);color:#1a1405;box-shadow:0 0 30px #f5c87855}
+.b2{background:transparent;color:var(--txt);border:1px solid #ffffff33}
+button:disabled{opacity:.25;box-shadow:none;cursor:default}
+select{font:inherit;font-size:17px;padding:14px 18px;border-radius:14px;background:#11173a;color:var(--txt);border:1px solid #ffffff22;width:100%;max-width:340px}
+video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1px solid #ffffff22;transform:scaleX(-1);background:#000}
+.rec{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;font-size:13px;color:#ffb0a8;letter-spacing:.08em}
+.rec.on{display:flex}
+.dot{width:10px;height:10px;border-radius:50%;background:#ff4a3a;animation:pul 1.4s infinite}
+@keyframes pul{50%{opacity:.25}}
+.prog{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:7px}
+.prog i{width:7px;height:7px;border-radius:50%;background:#ffffff22}
+.prog i.f{background:var(--ouro);box-shadow:0 0 8px var(--ouro)}
+.cd{font-family:Montserrat;font-weight:500;font-size:96px;color:var(--ouro);text-shadow:0 0 40px #f5c878aa}
+.anel{width:64px;height:64px}
+.lista{text-align:left;max-width:460px;font-size:15px;line-height:1.7;color:#d8d2c6}
+.lista li{margin-left:18px}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<section class="tela on" id="t0">
+  <p class="mut">DGMCG · 2027</p>
+  <h1>De coração aberto</h1>
+  <p>Este é um espaço só seu. Algumas perguntas vão aparecer, uma de cada vez. Não existe resposta certa. Fale como se estivesse conversando com alguém querido.</p>
+  <ul class="lista">
+    <li>Você <b>não</b> vai ver seu rosto enquanto fala.</li>
+    <li>Só o Cleuton assiste às gravações, guardadas numa pasta privada.</li>
+    <li>Nada é usado sem a sua aprovação.</li>
+    <li>Procure um lugar tranquilo, com luz de frente. Celular em pé, na altura dos olhos.</li>
+  </ul>
+  <button class="b1" onclick="ir('t1')">Começar</button>
+</section>
+
+<section class="tela" id="t1">
+  <h1>Quem está aqui?</h1>
+  <select id="nome">
+    <option value="">Selecione seu nome</option>
+    <option>Dra. Isabela</option><option>Liliane</option><option>Ivson</option>
+    <option>Renata</option><option>Danilo</option><option>Vivone</option><option>Dayse</option>
+  </select>
+  <button class="b1" onclick="if(nome.value)ligar()">Continuar</button>
+</section>
+
+<section class="tela" id="t2">
+  <h1>Vamos ver se está tudo certo</h1>
+  <video id="prev" autoplay muted playsinline></video>
+  <p>Ajuste o enquadramento: rosto e ombros, luz de frente. Depois disso, a câmera some da tela.</p>
+  <p id="erro" class="ouro" style="display:none"></p>
+  <button class="b1" id="bok" onclick="respira()">Estou pronto</button>
+</section>
+
+<section class="tela" id="t3">
+  <svg class="anel" viewBox="0 0 64 64"><circle id="arc" cx="32" cy="32" r="28" fill="none" stroke="#f5c878" stroke-width="2" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 4s linear"/></svg>
+  <h1>Respire fundo.</h1>
+  <p>Leia a pergunta com calma. Pode pensar antes de falar. O silêncio também é bem-vindo.</p>
+</section>
+
+<section class="tela" id="t4">
+  <p class="mut" id="qn"></p>
+  <div class="cd" id="cd" style="display:none"></div>
+  <div class="q" id="q"></div>
+  <button class="b1" id="bfim" onclick="terminei()">Terminei</button>
+</section>
+
+<section class="tela" id="t5">
+  <div class="q">Tem mais alguma coisa que você queria dizer?</div>
+  <p>Às vezes o mais importante vem depois. Fique à vontade.</p>
+  <button class="b1" id="bmais" onclick="continuar()">Sim, quero continuar</button>
+  <button class="b2" id="bprox" disabled onclick="proxima()">Próxima pergunta</button>
+</section>
+
+<section class="tela" id="t6">
+  <h1>Obrigado por abrir o coração.</h1>
+  <p id="envio">Guardando suas respostas…</p>
+  <p class="mut">Você pode fechar esta página quando terminar.</p>
+</section>
+
+<div class="rec" id="rec"><span class="dot"></span>GRAVANDO <span id="tm">0:00</span></div>
+<div class="prog" id="prog"></div>
+
+<script>
+const PERG=[
+ "Para começar: diga seu nome e há quanto tempo você está na DGMCG.",
+ "Qual cena de 2026 você ainda vai lembrar daqui a dez anos?",
+ "Qual foi o dia mais difícil do ano para você?",
+ "Quem da equipe te ajudou sem saber? O que essa pessoa fez?",
+ "O que você nunca disse para essa equipe?",
+ "Se pudesse falar com você mesmo lá em janeiro, o que diria?",
+ "Por último: um desejo para a equipe em 2027. Uma frase só."
+];
+let stream,rec,partes=[],i=0,clipes=[],t0,tmI;
+const $=id=>document.getElementById(id);
+function ir(id){document.querySelectorAll('.tela').forEach(t=>t.classList.remove('on'));$(id).classList.add('on')}
+PERG.forEach(()=>{const e=document.createElement('i');$('prog').appendChild(e)});
+function marca(){[...$('prog').children].forEach((e,k)=>e.classList.toggle('f',k<i))}
+async function ligar(){
+  ir('t2');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1080},height:{ideal:1920}},audio:{echoCancellation:true,noiseSuppression:true}});
+    $('prev').srcObject=stream;
+  }catch(e){
+    $('erro').style.display='block';
+    $('erro').textContent='Não consegui acessar a câmera aqui. Abra este link no navegador do celular (Chrome ou Safari) e permita câmera e microfone.';
+    $('bok').disabled=true;
+  }
+}
+function respira(){
+  $('prev').srcObject=null;
+  ir('t3'); requestAnimationFrame(()=>{$('arc').style.strokeDashoffset='176';requestAnimationFrame(()=>$('arc').style.strokeDashoffset='0')});
+  setTimeout(pergunta,4200);
+}
+function pergunta(){
+  marca(); ir('t4');
+  $('qn').textContent=`${i+1} de ${PERG.length}`;
+  $('q').textContent=PERG[i]; $('q').style.opacity=0; $('bfim').style.visibility='hidden';
+  setTimeout(()=>{$('q').style.transition='opacity 1.2s';$('q').style.opacity=1},300);
+  setTimeout(()=>{gravar();$('bfim').style.visibility='visible'},3500);
+}
+function gravar(){
+  partes=[];
+  const tipo=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  rec=new MediaRecorder(stream,tipo?{mimeType:tipo,videoBitsPerSecond:3.5e6}:{});
+  rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
+  rec.start(1000); t0=Date.now(); $('rec').classList.add('on');
+  tmI=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+}
+function terminei(){
+  rec.pause&&rec.pause();
+  ir('t5'); $('bprox').disabled=true;
+  setTimeout(()=>$('bprox').disabled=false,7000);
+}
+function continuar(){ir('t4');$('q').textContent='Pode continuar. Estou ouvindo.';rec.resume&&rec.resume()}
+function proxima(){
+  rec.onstop=()=>{const c={n:i+1,blob:new Blob(partes,{type:rec.mimeType||'video/webm'})};clipes.push(c);enviar(c);i++;
+    if(i<PERG.length) respira(); else fim();};
+  clearInterval(tmI); $('rec').classList.remove('on'); rec.stop();
+}
+const API='COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+let fila=[],ativos=0,feitos=0,falhas=[];
+function enviar(c){
+  const ext=c.blob.type.includes('mp4')?'mp4':'webm', mime=c.blob.type.split(';')[0]||'video/webm';
+  const nome=$('nome').value, carimbo=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+  const arq=`${nome.replace(/[^\wÀ-ú]+/g,'_')}_P${c.n}_${carimbo}.${ext}`;
+  const p=(async()=>{
+    for(let tent=0;tent<3;tent++){
+      try{
+        const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'iniciar',nome,arquivo:arq,mime,tamanho:c.blob.size,pergunta:PERG[c.n-1]})}).then(r=>r.json());
+        if(!r.ok) throw new Error(r.erro||'sem url');
+        await new Promise((ok,ko)=>{const x=new XMLHttpRequest();x.open('PUT',r.url);x.setRequestHeader('Content-Type',mime);
+          x.upload.onprogress=e=>{c.pct=e.loaded/e.total;mostra()};x.onload=()=>x.status<300?ok():ko(new Error(x.status));x.onerror=()=>ko(new Error('rede'));x.send(c.blob)});
+        feitos++; mostra(); return;
+      }catch(e){await new Promise(r=>setTimeout(r,3000*(tent+1)))}
+    }
+    falhas.push(c); mostra();
+  })();
+  fila.push(p);
+}
+function mostra(){
+  if(!$('t6').classList.contains('on'))return;
+  if(falhas.length){$('envio').innerHTML='';const t=document.createElement('span');t.textContent='Algumas respostas não subiram pela internet. Toque para salvar no celular e envie ao Cleuton pelo WhatsApp:';$('envio').appendChild(t);
+    falhas.forEach(c=>{const a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download=`${$('nome').value}_P${c.n}.${c.blob.type.includes('mp4')?'mp4':'webm'}`;a.textContent=` Resposta ${c.n} `;a.style.cssText='display:block;color:#f5c878;margin-top:8px';$('envio').appendChild(a)});return}
+  if(feitos>=PERG.length){$('envio').textContent='Tudo guardado com carinho. ✨';return}
+  $('envio').textContent=`Enviando suas respostas… ${feitos} de ${PERG.length}. Não feche a página.`;
+}
+async function fim(){ marca(); ir('t6'); stream.getTracks().forEach(t=>t.stop()); mostra(); await Promise.allSettled(fila); mostra(); }
+// estrelas
+const cv=$('stars'),cx=cv.getContext('2d');let st=[];
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;st=Array.from({length:90},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.3,p:Math.random()*6}))}
+rs();addEventListener('resize',rs);
+(function an(t){cx.clearRect(0,0,cv.width,cv.height);for(const s of st){cx.globalAlpha=.25+.55*(.5+.5*Math.sin(t/900+s.p));cx.fillStyle='#f5c878';cx.beginPath();cx.arc(s.x,s.y,s.r*devicePixelRatio,0,7);cx.fill()}requestAnimationFrame(an)})(0);
+</script>
+</body>
+</html>
