@@ -37,6 +37,12 @@ video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1
 .anel{width:64px;height:64px}
 .lista{text-align:left;max-width:460px;font-size:15px;line-height:1.7;color:#d8d2c6}
 .lista li{margin-left:18px}
+.ring{position:relative;width:170px;height:170px}.ring svg{width:100%;height:100%;filter:drop-shadow(0 0 12px #f5c87866)}
+#pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:600;color:var(--ouro)}
+.lst{display:flex;flex-direction:column;gap:9px;width:100%;max-width:360px}
+.ln{display:flex;align-items:center;gap:10px;font-size:13px;color:#d8d2c6}.ln b{width:86px;text-align:left;font-weight:500}
+.bar{flex:1;height:6px;background:#ffffff18;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c878,#fff1cf);transition:width .3s}
+.st{width:22px;text-align:right}
 </style>
 </head>
 <body>
@@ -94,9 +100,11 @@ video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1
 </section>
 
 <section class="tela" id="t6">
-  <h1>Obrigado por abrir o coração.</h1>
-  <p id="envio">Guardando suas respostas…</p>
-  <p class="mut">Você pode fechar esta página quando terminar.</p>
+  <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff14" stroke-width="6"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="url(#gd)" stroke-width="6" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .4s"/><defs><linearGradient id="gd"><stop offset="0" stop-color="#f5c878"/><stop offset="1" stop-color="#fff1cf"/></linearGradient></defs></svg><div id="pc">0%</div></div>
+  <h1 id="t6h">Enviando suas respostas…</h1>
+  <div id="lst" class="lst"></div>
+  <p id="envio" class="mut"></p>
+  <p id="aviso" class="ouro" style="font-size:14px">Não feche esta página até terminar.</p>
 </section>
 
 <div class="rec" id="rec"><span class="dot"></span>GRAVANDO <span id="tm">0:00</span></div>
@@ -172,19 +180,25 @@ function enviar(c){
         if(!r.ok) throw new Error(r.erro||'sem url');
         await new Promise((ok,ko)=>{const x=new XMLHttpRequest();x.open('PUT',r.url);x.setRequestHeader('Content-Type',mime);
           x.upload.onprogress=e=>{c.pct=e.loaded/e.total;mostra()};x.onload=()=>x.status<300?ok():ko(new Error(x.status));x.onerror=()=>ko(new Error('rede'));x.send(c.blob)});
-        feitos++; mostra(); return;
+        c.ok=true; feitos++; mostra(); return;
       }catch(e){await new Promise(r=>setTimeout(r,3000*(tent+1)))}
     }
-    falhas.push(c); mostra();
+    c.fail=true; falhas.push(c); mostra();
   })();
   fila.push(p);
 }
 function mostra(){
   if(!$('t6').classList.contains('on'))return;
-  if(falhas.length){$('envio').innerHTML='';const t=document.createElement('span');t.textContent='Algumas respostas não subiram pela internet. Toque para salvar no celular e envie ao Cleuton pelo WhatsApp:';$('envio').appendChild(t);
-    falhas.forEach(c=>{const a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download=`${$('nome').value}_P${c.n}.${c.blob.type.includes('mp4')?'mp4':'webm'}`;a.textContent=` Resposta ${c.n} `;a.style.cssText='display:block;color:#f5c878;margin-top:8px';$('envio').appendChild(a)});return}
-  if(feitos>=PERG.length){$('envio').textContent='Tudo guardado com carinho. ✨';return}
-  $('envio').textContent=`Enviando suas respostas… ${feitos} de ${PERG.length}. Não feche a página.`;
+  if(!$('lst').children.length) PERG.forEach((_,k)=>{const d=document.createElement('div');d.className='ln';d.innerHTML=`<b>Resposta ${k+1}</b><span class="bar"><i></i></span><span class="st">·</span>`;$('lst').appendChild(d)});
+  let tot=0;
+  PERG.forEach((_,k)=>{const c=clipes.find(x=>x.n===k+1),row=$('lst').children[k];let v=0,st='·';
+    if(c){v=c.ok?1:(c.pct||0);st=c.ok?'✓':(c.fail?'!':Math.round(v*100)+'%')}
+    tot+=v;row.querySelector('i').style.width=(v*100)+'%';row.querySelector('.st').textContent=st;row.querySelector('.st').style.color=c&&c.fail?'#ff9a8a':(c&&c.ok?'#f5c878':'')});
+  const p=tot/PERG.length;$('rg').style.strokeDashoffset=327*(1-p);$('pc').textContent=Math.floor(p*100)+'%';
+  if(falhas.length){$('t6h').textContent='Quase lá…';$('aviso').style.display='none';$('envio').innerHTML='';const t=document.createElement('span');t.textContent='Algumas respostas não subiram pela internet. Toque para salvar no celular e envie ao Cleuton pelo WhatsApp:';$('envio').appendChild(t);
+    falhas.forEach(c=>{const a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download=`${$('nome').value}_P${c.n}.${c.blob.type.includes('mp4')?'mp4':'webm'}`;a.textContent=`Salvar resposta ${c.n}`;a.style.cssText='display:block;color:#f5c878;margin-top:8px;font-size:15px';$('envio').appendChild(a)});return}
+  if(feitos>=PERG.length){$('pc').textContent='✓';$('t6h').textContent='Tudo guardado com carinho. ✨';$('aviso').style.display='none';$('envio').textContent='Obrigado por abrir o coração. Você já pode fechar esta página.';return}
+  $('envio').textContent=`${feitos} de ${PERG.length} respostas enviadas`;
 }
 async function fim(){ marca(); ir('t6'); stream.getTracks().forEach(t=>t.stop()); mostra(); await Promise.allSettled(fila); mostra(); }
 // estrelas
