@@ -159,7 +159,7 @@ function proxima(){
     if(i<PERG.length) respira(); else fim();};
   clearInterval(tmI); $('rec').classList.remove('on'); rec.stop();
 }
-const API='COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+const API='https://script.google.com/macros/s/AKfycbx4STaNeQoqY080CiE_3ecJDm7VNfzKzlFDKmUrR9zJWyWkn41OuoJ0N7yWSBC_eD2tcA/exec';
 let fila=[],ativos=0,feitos=0,falhas=[];
 function enviar(c){
   const ext=c.blob.type.includes('mp4')?'mp4':'webm', mime=c.blob.type.split(';')[0]||'video/webm';
