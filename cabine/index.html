@@ -25,7 +25,7 @@ button{font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius
 .b2{background:transparent;color:var(--txt);border:1px solid #ffffff33}
 button:disabled{opacity:.25;box-shadow:none;cursor:default}
 select{font:inherit;font-size:17px;padding:14px 18px;border-radius:14px;background:#11173a;color:var(--txt);border:1px solid #ffffff22;width:100%;max-width:340px}
-video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1px solid #ffffff22;transform:scaleX(-1);background:#000}
+video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1px solid #ffffff22;transform:scaleX(-1);background:#000}
 .rec{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;font-size:13px;color:#ffb0a8;letter-spacing:.08em}
 .rec.on{display:flex}
 .dot{width:10px;height:10px;border-radius:50%;background:#ff4a3a;animation:pul 1.4s infinite}
@@ -37,6 +37,16 @@ video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1
 .anel{width:64px;height:64px}
 .lista{text-align:left;max-width:460px;font-size:15px;line-height:1.7;color:#d8d2c6}
 .lista li{margin-left:18px}
+.org{display:flex;flex-direction:column;align-items:center;gap:6px}
+.org .sec{font-size:11px;letter-spacing:.18em;color:var(--mut);font-weight:500}
+.org .dg{font-size:26px;letter-spacing:.14em;color:var(--ouro);font-weight:600;text-shadow:0 0 18px #f5c87855}
+.cam{position:relative;width:230px;height:345px;border-radius:18px;overflow:hidden;border:1px solid #ffffff22;background:#000}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);border:0;border-radius:0}
+.cam.mini{width:120px;height:180px;border-radius:12px}
+.guia{position:absolute;left:18%;right:18%;top:14%;height:46%;border:2px dashed #f5c878cc;border-radius:50% 50% 46% 46%;box-shadow:0 0 0 999px #00000055}
+.guia::after{content:"";position:absolute;left:-40%;right:-40%;top:108%;height:60%;border:2px dashed #f5c878cc;border-bottom:0;border-radius:50% 50% 0 0}
+.ilu{width:100%;max-width:340px}.ilu .ok{fill:#f5c878;font:600 12px Montserrat;text-anchor:middle}.ilu .no{fill:#ff9a8a;font:600 12px Montserrat;text-anchor:middle}
+.ilu .lb{fill:#d8d2c6;font:11px Montserrat}.ilu .lbn{fill:#ff9a8a;font:11px Montserrat}
 .ring{position:relative;width:170px;height:170px}.ring svg{width:100%;height:100%;filter:drop-shadow(0 0 12px #f5c87866)}
 #pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:600;color:var(--ouro)}
 .lst{display:flex;flex-direction:column;gap:9px;width:100%;max-width:360px}
@@ -49,7 +59,7 @@ video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1
 <canvas id="stars"></canvas>
 
 <section class="tela on" id="t0">
-  <p class="mut">DGMCG · 2027</p>
+  <div class="org"><span class="sec">SECRETARIA EXECUTIVA · SECI</span><span class="dg">DGMCG · 2027</span></div>
   <h1>De coração aberto</h1>
   <p>Este é um espaço só seu. Algumas perguntas vão aparecer, uma de cada vez. Não existe resposta certa. Fale como se estivesse conversando com alguém querido.</p>
   <ul class="lista">
@@ -68,13 +78,44 @@ video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1
     <option>Dra. Isabela</option><option>Liliane</option><option>Ivson</option>
     <option>Renata</option><option>Danilo</option><option>Tomé</option><option>Dayse</option><option>Eduarda</option><option>Convidado</option>
   </select>
-  <button class="b1" onclick="if(nome.value)ligar()">Continuar</button>
+  <button class="b1" onclick="if(nome.value)ir('tp')">Continuar</button>
+</section>
+
+<section class="tela" id="tp">
+  <h1>Posicione o celular</h1>
+  <svg viewBox="0 0 340 200" class="ilu">
+    <g>
+      <text x="85" y="18" class="ok">✓ ASSIM</text>
+      <circle cx="40" cy="70" r="16" fill="none" stroke="#f3ecdf" stroke-width="2.5"/>
+      <path d="M40 86v40M40 98l-16 20M40 98l16 18M40 126l-12 40M40 126l12 40" stroke="#f3ecdf" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="112" y="56" width="20" height="34" rx="4" fill="none" stroke="#f5c878" stroke-width="2.5"/>
+      <rect x="104" y="90" width="36" height="76" fill="#f5c87833" stroke="#f5c878" stroke-width="1.5"/>
+      <text x="122" y="132" class="lb" text-anchor="middle">livros</text>
+      <line x1="58" y1="70" x2="110" y2="72" stroke="#f5c878" stroke-dasharray="4 4"/>
+      <text x="84" y="64" class="lb" text-anchor="middle">olhos</text>
+      <text x="84" y="190" class="lb" text-anchor="middle">um braço de distância</text>
+    </g>
+    <g transform="translate(180,0)">
+      <text x="80" y="18" class="no">✗ NÃO ASSIM</text>
+      <circle cx="40" cy="70" r="16" fill="none" stroke="#9aa0b8" stroke-width="2.5"/>
+      <path d="M40 86v40M40 98l18 26M40 98l14 26M40 126l-12 40M40 126l12 40" stroke="#9aa0b8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="54" y="122" width="12" height="20" rx="3" fill="none" stroke="#ff9a8a" stroke-width="2.5" transform="rotate(-35 60 132)"/>
+      <line x1="62" y1="120" x2="46" y2="80" stroke="#ff9a8a" stroke-dasharray="4 4"/>
+      <text x="96" y="120" class="lbn">na mão,</text><text x="96" y="134" class="lbn">de baixo</text><text x="96" y="148" class="lbn">para cima</text>
+    </g>
+  </svg>
+  <ul class="lista">
+    <li>Apoie o celular <b>em pé</b>, em livros, numa caneca ou num suporte.</li>
+    <li>A câmera deve ficar <b>na altura dos seus olhos</b>, a um braço de distância.</li>
+    <li>Não segure na mão: o celular escorrega e a imagem treme.</li>
+  </ul>
+  <button class="b1" onclick="ligar()">Já posicionei</button>
 </section>
 
 <section class="tela" id="t2">
   <h1>Vamos ver se está tudo certo</h1>
-  <video id="prev" autoplay muted playsinline></video>
-  <p>Ajuste o enquadramento: rosto e ombros, luz de frente. Depois disso, a câmera some da tela.</p>
+  <div class="cam"><video id="prev" autoplay muted playsinline></video><div class="guia"></div></div>
+  <p>Deixe o <b>rosto e os ombros dentro da moldura</b>, com espaço acima da cabeça. Depois disso, a câmera some da tela.</p>
   <p id="erro" class="ouro" style="display:none"></p>
   <button class="b1" id="bok" onclick="respira()">Estou pronto</button>
 </section>
@@ -83,7 +124,8 @@ video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1
   <svg class="anel" viewBox="0 0 64 64"><circle id="arc" cx="32" cy="32" r="28" fill="none" stroke="#f5c878" stroke-width="2" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 3s linear"/></svg>
   <p id="salvo" class="ouro" style="font-size:15px;opacity:0;transition:opacity .6s">✓ Resposta guardada</p>
   <h1>Respire fundo.</h1>
-  <p>Leia a pergunta com calma. Pode pensar antes de falar. O silêncio também é bem-vindo.</p>
+  <div class="cam mini"><video id="chk" autoplay muted playsinline></video><div class="guia"></div></div>
+  <p class="mut" style="font-size:14px">Confira se o rosto está dentro da moldura.</p>
 </section>
 
 <section class="tela" id="t4">
@@ -139,14 +181,14 @@ async function ligar(){
   }
 }
 function respira(){
-  $('prev').srcObject=null;
+  $('prev').srcObject=null; $('chk').srcObject=stream;
   $('salvo').style.opacity=i>0?1:0;
   ir('t3'); const arc=$('arc'); arc.style.transition='none'; arc.style.strokeDashoffset='176';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.transition='stroke-dashoffset 3s linear';arc.style.strokeDashoffset='0'}));
   setTimeout(pergunta,3100);
 }
 function pergunta(){
-  marca(); ir('t4');
+  $('chk').srcObject=null; marca(); ir('t4');
   $('qn').textContent=`${i+1} de ${PERG.length}`;
   $('q').textContent=PERG[i]; $('q').style.transition='none'; $('q').style.opacity=0; $('bfim').style.visibility='hidden';
   setTimeout(()=>{$('q').style.transition='opacity 1s';$('q').style.opacity=1},100);
