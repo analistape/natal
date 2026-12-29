@@ -3,7 +3,20 @@
 const PASTA = 'CABINE 2027 - De coração aberto';
 const ORIGEM = 'https://analistape.github.io';
 
-function doGet() { return json_({ ok: true, msg: 'Cabine no ar' }); }
+function doGet(e) {
+  if (e && e.parameter && e.parameter.acao === 'status') {
+    const raiz = pasta_(DriveApp.getRootFolder(), PASTA); const out = {};
+    const it = raiz.getFolders();
+    while (it.hasNext()) {
+      const f = it.next(); if (f.isTrashed()) continue;
+      const ps = {}; const fi = f.getFiles();
+      while (fi.hasNext()) { const a = fi.next(); if (a.isTrashed()) continue; const m = a.getName().match(/_P(\d+)_/); if (m) ps[m[1]] = 1; }
+      out[f.getName()] = Object.keys(ps).length;
+    }
+    return json_({ ok: true, status: out });
+  }
+  return json_({ ok: true, msg: 'Cabine no ar' });
+}
 
 function doPost(e) {
   try {

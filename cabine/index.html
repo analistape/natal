@@ -37,6 +37,12 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
 .anel{width:64px;height:64px}
 .lista{text-align:left;max-width:460px;font-size:15px;line-height:1.7;color:#d8d2c6}
 .lista li{margin-left:18px}
+.selo{max-width:420px;font-size:13px;line-height:1.55;color:#d8d2c6;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid #f5c87855;background:#f5c87810}.selo b:first-child{display:block;color:var(--ouro);margin-bottom:4px;letter-spacing:.04em}
+.dica{font-size:16px;font-weight:600;color:var(--ouro);min-height:24px;margin:0}
+.guia.ok,.guia.ok::after{border-color:#5fe08a;border-style:solid}.guia.ok{box-shadow:0 0 0 999px #00000040,0 0 18px #5fe08a99}
+.cred{font-size:11px;color:#6f7590;letter-spacing:.06em}
+.painel{width:100%;max-width:360px;margin-top:6px}.ptit{font-size:12px;letter-spacing:.14em;color:var(--mut);margin-bottom:8px;text-transform:uppercase}
+.stl{display:flex;flex-direction:column;gap:6px}.sr{display:flex;justify-content:space-between;font-size:14px;padding:7px 12px;border-radius:10px;background:#ffffff08}.sr .s1{color:#5fe08a}.sr .s2{color:var(--ouro)}.sr .s0{color:#6f7590}
 .org{display:flex;flex-direction:column;align-items:center;gap:6px}
 .org .sec{font-size:15px;letter-spacing:.32em;color:#d8d2c6;font-weight:600;padding-left:.32em}
 .org .dg{font-size:26px;letter-spacing:.14em;color:var(--ouro);font-weight:600;text-shadow:0 0 18px #f5c87855}
@@ -69,6 +75,7 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
     <li>Procure um lugar tranquilo, com luz de frente. Celular em pé, na altura dos olhos.</li>
   </ul>
   <button class="b1" onclick="ir('t1')">Começar</button>
+  <p class="cred">Desenvolvido por Cleuton Vieira · DGMCG</p>
 </section>
 
 <section class="tela" id="t1">
@@ -79,6 +86,7 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
     <option>Renata</option><option>Danilo</option><option>Tomé</option><option>Dayse</option><option>Eduarda</option><option>Convidado</option>
   </select>
   <button class="b1" onclick="if(nome.value)ir('tp')">Continuar</button>
+  <div class="painel"><p class="ptit">Quem já gravou</p><div id="stl" class="stl"><span class="mut">Carregando…</span></div></div>
 </section>
 
 <section class="tela" id="tp">
@@ -109,15 +117,18 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
     <li>A câmera deve ficar <b>na altura dos seus olhos</b>, a um braço de distância.</li>
     <li>Não segure na mão: o celular escorrega e a imagem treme.</li>
   </ul>
-  <button class="b1" onclick="ligar()">Já posicionei</button>
+  <div class="selo"><b>✨ Tecnologia DGMCG</b>Esta cabine usa <b>inteligência artificial</b> para reconhecer seu rosto e o <b>sensor de movimento</b> do celular para conferir a posição, guiando você até o enquadramento ideal. Tudo é processado <b>no seu próprio aparelho</b>: nenhuma imagem é enviada durante o ajuste.</div>
+  <button class="b1" onclick="sensores();ligar()">Já posicionei</button>
 </section>
 
 <section class="tela" id="t2">
   <h1>Vamos ver se está tudo certo</h1>
   <div class="cam"><video id="prev" autoplay muted playsinline></video><div class="guia"></div></div>
-  <p>Deixe o <b>rosto e os ombros dentro da moldura</b>, com espaço acima da cabeça. Depois disso, a câmera some da tela.</p>
+  <p id="dica" class="dica">Procurando seu rosto…</p>
+  <p class="mut" style="font-size:13px">A inteligência artificial confere o enquadramento em tempo real. Quando a moldura ficar verde, é só seguir.</p>
   <p id="erro" class="ouro" style="display:none"></p>
-  <button class="b1" id="bok" onclick="respira()">Estou pronto</button>
+  <button class="b1" id="bok" disabled onclick="pararGuia();respira()">Estou pronto</button>
+  <button class="b2" id="bpula" style="display:none" onclick="pararGuia();respira()">Continuar assim mesmo</button>
 </section>
 
 <section class="tela" id="t3">
@@ -125,7 +136,7 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
   <p id="salvo" class="ouro" style="font-size:15px;opacity:0;transition:opacity .6s">✓ Resposta guardada</p>
   <h1>Respire fundo.</h1>
   <div class="cam mini"><video id="chk" autoplay muted playsinline></video><div class="guia"></div></div>
-  <p class="mut" style="font-size:14px">Confira se o rosto está dentro da moldura.</p>
+  <p id="dica2" class="mut" style="font-size:14px">Confira se o rosto está dentro da moldura.</p>
 </section>
 
 <section class="tela" id="t4">
@@ -154,7 +165,56 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
 <div class="rec" id="rec"><span class="dot"></span>GRAVANDO <span id="tm">0:00</span></div>
 <div class="prog" id="prog"></div>
 
+<script type="module">
+let det=null;
+try{
+  const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  det=await v.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',delegate:'GPU'},runningMode:'VIDEO'});
+}catch(e){console.log('guia IA indisponível',e)}
+window.__det=det; window.dispatchEvent(new Event('detpronto'));
+</script>
 <script>
+let beta=null, guiaOn=false, okDesde=0, t0guia=0;
+function sensores(){
+  const on=()=>addEventListener('deviceorientation',e=>{if(e.beta!=null)beta=e.beta});
+  try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')on()}).catch(()=>{})} else on(); }catch(e){}
+}
+function avaliar(video){
+  if(beta!=null && Math.abs(beta)<55) return {ok:false,msg:'📱 Deixe o celular mais em pé'};
+  const d=window.__det; if(!d||!video.videoWidth) return null;
+  let r; try{r=d.detectForVideo(video,performance.now())}catch(e){return null}
+  if(!r.detections.length) return {ok:false,msg:'🙂 Não encontrei seu rosto. Olhe para a câmera'};
+  const b=r.detections[0].boundingBox, W=video.videoWidth, H=video.videoHeight;
+  const w=b.width/W, cx=(b.originX+b.width/2)/W, cy=(b.originY+b.height/2)/H;
+  if(w>0.62) return {ok:false,msg:'↔️ Afaste um pouco o celular'};
+  if(w<0.24) return {ok:false,msg:'🔍 Aproxime um pouco o celular'};
+  if(cy<0.22) return {ok:false,msg:'⬆️ Levante o celular até a altura dos olhos'};
+  if(cy>0.52) return {ok:false,msg:'⬇️ Abaixe um pouco o celular'};
+  if(Math.abs(cx-0.5)>0.17) return {ok:false,msg:'🎯 Centralize o rosto na moldura'};
+  return {ok:true,msg:'✨ Perfeito! Enquadramento ideal'};
+}
+function guiar(video,guia,dica,liberar){
+  guiaOn=true; okDesde=0; t0guia=performance.now();
+  const passo=()=>{ if(!guiaOn) return;
+    const a=avaliar(video), agora=performance.now();
+    if(a){ dica.textContent=a.msg; guia.classList.toggle('ok',a.ok); okDesde=a.ok?(okDesde||agora):0;
+      if(liberar) $('bok').disabled=!(okDesde && agora-okDesde>900);
+    } else if(liberar && !window.__det && agora-t0guia>6000){ dica.textContent='Ajuste o rosto e os ombros dentro da moldura'; $('bok').disabled=false; }
+    if(liberar && agora-t0guia>15000 && $('bok').disabled) $('bpula').style.display='inline-block';
+    setTimeout(()=>requestAnimationFrame(passo),120);
+  }; passo();
+}
+function pararGuia(){guiaOn=false}
+async function carregarStatus(){
+  const box=$('stl'); const nomes=[...document.querySelectorAll('#nome option')].map(o=>o.value).filter(Boolean);
+  let st={}; try{const r=await fetch(API+'?acao=status').then(r=>r.json()); if(r.ok&&r.status) st=r.status;}catch(e){box.innerHTML='<span class="mut">Não foi possível carregar agora.</span>';return}
+  box.innerHTML='';
+  nomes.forEach(n=>{const q=st[n]||0;const d=document.createElement('div');d.className='sr';const a=document.createElement('span');a.textContent=n;const b=document.createElement('span');
+    if(q>=PERG.length){b.className='s1';b.textContent='✓ enviou'}else if(q>0){b.className='s2';b.textContent=`em andamento · ${q} de ${PERG.length}`}else{b.className='s0';b.textContent='falta gravar'}
+    d.append(a,b);box.appendChild(d)});
+}
+setTimeout(()=>carregarStatus(),300);
 const PERG=[
  "Para começar: diga seu nome e há quanto tempo você está na DGMCG.",
  "Qual cena de 2026 você ainda vai lembrar daqui a dez anos?",
@@ -173,7 +233,7 @@ async function ligar(){
   ir('t2');
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1080},height:{ideal:1920}},audio:{echoCancellation:true,noiseSuppression:true}});
-    $('prev').srcObject=stream;
+    $('prev').srcObject=stream; $('prev').onloadeddata=()=>guiar($('prev'),document.querySelector('#t2 .guia'),$('dica'),true);
   }catch(e){
     $('erro').style.display='block';
     $('erro').textContent='Não consegui acessar a câmera aqui. Abra este link no navegador do celular (Chrome ou Safari) e permita câmera e microfone.';
@@ -181,14 +241,14 @@ async function ligar(){
   }
 }
 function respira(){
-  $('prev').srcObject=null; $('chk').srcObject=stream;
+  $('prev').srcObject=null; $('chk').srcObject=stream; $('chk').onloadeddata=()=>guiar($('chk'),document.querySelector('#t3 .guia'),$('dica2'),false);
   $('salvo').style.opacity=i>0?1:0;
   ir('t3'); const arc=$('arc'); arc.style.transition='none'; arc.style.strokeDashoffset='176';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.transition='stroke-dashoffset 3s linear';arc.style.strokeDashoffset='0'}));
   setTimeout(pergunta,3100);
 }
 function pergunta(){
-  $('chk').srcObject=null; marca(); ir('t4');
+  pararGuia(); $('chk').srcObject=null; marca(); ir('t4');
   $('qn').textContent=`${i+1} de ${PERG.length}`;
   $('q').textContent=PERG[i]; $('q').style.transition='none'; $('q').style.opacity=0; $('bfim').style.visibility='hidden';
   setTimeout(()=>{$('q').style.transition='opacity 1s';$('q').style.opacity=1},100);
