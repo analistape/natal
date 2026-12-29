@@ -206,11 +206,14 @@ function guiar(video,guia,dica,liberar){
   }; passo();
 }
 function pararGuia(){guiaOn=false}
+// Quem vai regravar: os videos novos vao para a pasta 'Nome - regravação' e so eles contam no painel
+const REGRAVAR=['Danilo','Ivson','Tomé','Eduarda'];
+const pastaDe=n=>REGRAVAR.includes(n)?n+' - regravação':n;
 async function carregarStatus(){
   const box=$('stl'); const nomes=[...document.querySelectorAll('#nome option')].map(o=>o.value).filter(Boolean);
   let st={}; try{const r=await fetch(API+'?acao=status').then(r=>r.json()); if(r.ok&&r.status) st=r.status;}catch(e){box.innerHTML='<span class="mut">Não foi possível carregar agora.</span>';return}
   box.innerHTML='';
-  nomes.forEach(n=>{const q=st[n]||0;const d=document.createElement('div');d.className='sr';const a=document.createElement('span');a.textContent=n;const b=document.createElement('span');
+  nomes.forEach(n=>{const q=st[pastaDe(n)]||0;const d=document.createElement('div');d.className='sr';const a=document.createElement('span');a.textContent=n;const b=document.createElement('span');
     if(q>=PERG.length){b.className='s1';b.textContent='✓ enviou'}else if(q>0){b.className='s2';b.textContent=`em andamento · ${q} de ${PERG.length}`}else{b.className='s0';b.textContent='falta gravar'}
     d.append(a,b);box.appendChild(d)});
 }
@@ -286,7 +289,7 @@ function enviar(c){
   const p=(async()=>{
     for(let tent=0;tent<3;tent++){
       try{
-        const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'iniciar',nome,arquivo:arq,mime,tamanho:c.blob.size,pergunta:PERG[c.n-1]})}).then(r=>r.json());
+        const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'iniciar',nome:pastaDe(nome),arquivo:arq,mime,tamanho:c.blob.size,pergunta:PERG[c.n-1]})}).then(r=>r.json());
         if(!r.ok) throw new Error(r.erro||'sem url');
         await new Promise((ok,ko)=>{const x=new XMLHttpRequest();x.open('PUT',r.url);x.setRequestHeader('Content-Type',mime);
           x.upload.onprogress=e=>{c.pct=e.loaded/e.total;mostra()};x.onload=()=>x.status<300?ok():ko(new Error(x.status));x.onerror=()=>ko(new Error('rede'));x.send(c.blob)});
