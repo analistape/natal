@@ -38,16 +38,18 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
 .lista{text-align:left;max-width:460px;font-size:15px;line-height:1.7;color:#d8d2c6}
 .lista li{margin-left:18px}
 .selo{max-width:420px;font-size:13px;line-height:1.55;color:#d8d2c6;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid #f5c87855;background:#f5c87810}.selo b:first-child{display:block;color:var(--ouro);margin-bottom:4px;letter-spacing:.04em}
-.dica{font-size:16px;font-weight:600;color:var(--ouro);min-height:24px;margin:0}
+.dica{font-size:16px;font-weight:600;color:var(--ouro);min-height:24px;margin:0;transition:opacity .25s}
 .guia.ok,.guia.ok::after{border-color:#5fe08a;border-style:solid}.guia.ok{box-shadow:0 0 0 999px #00000040,0 0 18px #5fe08a99}
 .cred{font-size:11px;color:#6f7590;letter-spacing:.06em}
+.painel{width:100%;max-width:360px;margin-top:6px}.ptit{font-size:12px;letter-spacing:.14em;color:var(--mut);margin-bottom:8px;text-transform:uppercase}
+.stl{display:flex;flex-direction:column;gap:6px}.sr{display:flex;justify-content:space-between;font-size:14px;padding:7px 12px;border-radius:10px;background:#ffffff08}.sr .s1{color:#5fe08a}.sr .s2{color:var(--ouro)}.sr .s0{color:#6f7590}
 .org{display:flex;flex-direction:column;align-items:center;gap:6px}
 .org .sec{font-size:15px;letter-spacing:.32em;color:#d8d2c6;font-weight:600;padding-left:.32em}
 .org .dg{font-size:26px;letter-spacing:.14em;color:var(--ouro);font-weight:600;text-shadow:0 0 18px #f5c87855}
 .cam{position:relative;width:230px;height:345px;border-radius:18px;overflow:hidden;border:1px solid #ffffff22;background:#000}
 .cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);border:0;border-radius:0}
 .cam.mini{width:120px;height:180px;border-radius:12px}
-.guia{position:absolute;left:18%;right:18%;top:14%;height:46%;border:2px dashed #f5c878cc;border-radius:50% 50% 46% 46%;box-shadow:0 0 0 999px #00000055}
+.guia{position:absolute;left:18%;right:18%;top:14%;height:46%;border:1.5px dashed #f5c87888;border-radius:50% 50% 46% 46%}
 .guia::after{content:"";position:absolute;left:-40%;right:-40%;top:108%;height:60%;border:2px dashed #f5c878cc;border-bottom:0;border-radius:50% 50% 0 0}
 .ilu{width:100%;max-width:340px}.ilu .ok{fill:#f5c878;font:600 12px Montserrat;text-anchor:middle}.ilu .no{fill:#ff9a8a;font:600 12px Montserrat;text-anchor:middle}
 .ilu .lb{fill:#d8d2c6;font:11px Montserrat}.ilu .lbn{fill:#ff9a8a;font:11px Montserrat}
@@ -84,6 +86,7 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
     <option>Renata</option><option>Danilo</option><option>Tomé</option><option>Dayse</option><option>Eduarda</option><option>Convidado</option>
   </select>
   <button class="b1" onclick="if(nome.value)ir('tp')">Continuar</button>
+  <div class="painel"><p class="ptit">Quem já gravou</p><div id="stl" class="stl"><span class="mut">Carregando…</span></div></div>
 </section>
 
 <section class="tela" id="tp">
@@ -121,11 +124,10 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
 <section class="tela" id="t2">
   <h1>Vamos ver se está tudo certo</h1>
   <div class="cam"><video id="prev" autoplay muted playsinline></video><div class="guia"></div></div>
-  <p id="dica" class="dica">Procurando seu rosto…</p>
-  <p class="mut" style="font-size:13px">A inteligência artificial confere o enquadramento em tempo real. Quando a moldura ficar verde, é só seguir.</p>
+  <p id="dica" class="dica">Olhando seu enquadramento…</p>
+  <p class="mut" style="font-size:13px">A inteligência artificial observa a imagem e dá uma dica, se precisar. Não precisa ficar perfeito: quando estiver à vontade, é só seguir.</p>
   <p id="erro" class="ouro" style="display:none"></p>
-  <button class="b1" id="bok" disabled onclick="pararGuia();respira()">Estou pronto</button>
-  <button class="b2" id="bpula" style="display:none" onclick="pararGuia();respira()">Continuar assim mesmo</button>
+  <button class="b1" id="bok" onclick="pararGuia();respira()">Estou pronto</button>
 </section>
 
 <section class="tela" id="t3">
@@ -147,8 +149,8 @@ video#prevOLD{width:200px;height:300px;object-fit:cover;border-radius:18px;borde
 <section class="tela" id="t5">
   <div class="q">Tem mais alguma coisa que você queria dizer?</div>
   <p>Às vezes o mais importante vem depois. Fique à vontade.</p>
-  <button class="b1" id="bmais" onclick="continuar()">Sim, quero continuar</button>
-  <button class="b2" id="bprox" disabled onclick="proxima()">Próxima pergunta</button>
+  <button class="b2" id="bmais" onclick="continuar()">Sim, quero continuar</button>
+  <button class="b1" id="bprox" onclick="proxima()">Próxima pergunta</button>
 </section>
 
 <section class="tela" id="t6">
@@ -189,20 +191,30 @@ function avaliar(video){
   if(cy<0.22) return {ok:false,msg:'⬆️ Levante o celular até a altura dos olhos'};
   if(cy>0.52) return {ok:false,msg:'⬇️ Abaixe um pouco o celular'};
   if(Math.abs(cx-0.5)>0.17) return {ok:false,msg:'🎯 Centralize o rosto na moldura'};
-  return {ok:true,msg:'✨ Perfeito! Enquadramento ideal'};
+  return {ok:true,msg:'✨ Ficou ótimo assim'};
 }
 function guiar(video,guia,dica,liberar){
-  guiaOn=true; okDesde=0; t0guia=performance.now();
+  guiaOn=true; const hist=[]; let atual='', ultima=0;
   const passo=()=>{ if(!guiaOn) return;
     const a=avaliar(video), agora=performance.now();
-    if(a){ dica.textContent=a.msg; guia.classList.toggle('ok',a.ok); okDesde=a.ok?(okDesde||agora):0;
-      if(liberar) $('bok').disabled=!(okDesde && agora-okDesde>900);
-    } else if(liberar && !window.__det && agora-t0guia>6000){ dica.textContent='Ajuste o rosto e os ombros dentro da moldura'; $('bok').disabled=false; }
-    if(liberar && agora-t0guia>15000 && $('bok').disabled) $('bpula').style.display='inline-block';
-    setTimeout(()=>requestAnimationFrame(passo),120);
+    if(a){ hist.push(a.msg); if(hist.length>16) hist.shift();
+      const cont={}; hist.forEach(m=>cont[m]=(cont[m]||0)+1);
+      const [top,n]=Object.entries(cont).sort((x,y)=>y[1]-x[1])[0];
+      if(top!==atual && n>=10 && agora-ultima>2200){ atual=top; ultima=agora; dica.style.opacity=0; setTimeout(()=>{dica.textContent=top;dica.style.opacity=1},250); }
+    }
+    setTimeout(()=>requestAnimationFrame(passo),150);
   }; passo();
 }
 function pararGuia(){guiaOn=false}
+async function carregarStatus(){
+  const box=$('stl'); const nomes=[...document.querySelectorAll('#nome option')].map(o=>o.value).filter(Boolean);
+  let st={}; try{const r=await fetch(API+'?acao=status').then(r=>r.json()); if(r.ok&&r.status) st=r.status;}catch(e){box.innerHTML='<span class="mut">Não foi possível carregar agora.</span>';return}
+  box.innerHTML='';
+  nomes.forEach(n=>{const q=st[n]||0;const d=document.createElement('div');d.className='sr';const a=document.createElement('span');a.textContent=n;const b=document.createElement('span');
+    if(q>=PERG.length){b.className='s1';b.textContent='✓ enviou'}else if(q>0){b.className='s2';b.textContent=`em andamento · ${q} de ${PERG.length}`}else{b.className='s0';b.textContent='falta gravar'}
+    d.append(a,b);box.appendChild(d)});
+}
+setTimeout(()=>carregarStatus(),300);
 const PERG=[
  "Para começar: diga seu nome e há quanto tempo você está na DGMCG.",
  "Qual cena de 2026 você ainda vai lembrar daqui a dez anos?",
@@ -253,8 +265,7 @@ function gravar(){
 }
 function terminei(){
   rec.pause&&rec.pause();
-  ir('t5'); $('bprox').disabled=true;
-  setTimeout(()=>$('bprox').disabled=false,7000);
+  ir('t5'); $('bprox').disabled=false;
 }
 function continuar(){ir('t4');$('q').textContent='Pode continuar. Estou ouvindo.';rec.resume&&rec.resume()}
 function proxima(){
