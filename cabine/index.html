@@ -80,7 +80,8 @@ video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1
 </section>
 
 <section class="tela" id="t3">
-  <svg class="anel" viewBox="0 0 64 64"><circle id="arc" cx="32" cy="32" r="28" fill="none" stroke="#f5c878" stroke-width="2" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 4s linear"/></svg>
+  <svg class="anel" viewBox="0 0 64 64"><circle id="arc" cx="32" cy="32" r="28" fill="none" stroke="#f5c878" stroke-width="2" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 3s linear"/></svg>
+  <p id="salvo" class="ouro" style="font-size:15px;opacity:0;transition:opacity .6s">✓ Resposta guardada</p>
   <h1>Respire fundo.</h1>
   <p>Leia a pergunta com calma. Pode pensar antes de falar. O silêncio também é bem-vindo.</p>
 </section>
@@ -89,6 +90,7 @@ video#prev{width:200px;height:300px;object-fit:cover;border-radius:18px;border:1
   <p class="mut" id="qn"></p>
   <div class="cd" id="cd" style="display:none"></div>
   <div class="q" id="q"></div>
+  <p id="vai" class="mut" style="font-size:15px;min-height:22px"></p>
   <button class="b1" id="bfim" onclick="terminei()">Terminei</button>
 </section>
 
@@ -138,21 +140,24 @@ async function ligar(){
 }
 function respira(){
   $('prev').srcObject=null;
-  ir('t3'); requestAnimationFrame(()=>{$('arc').style.strokeDashoffset='176';requestAnimationFrame(()=>$('arc').style.strokeDashoffset='0')});
-  setTimeout(pergunta,4200);
+  $('salvo').style.opacity=i>0?1:0;
+  ir('t3'); const arc=$('arc'); arc.style.transition='none'; arc.style.strokeDashoffset='176';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.transition='stroke-dashoffset 3s linear';arc.style.strokeDashoffset='0'}));
+  setTimeout(pergunta,3100);
 }
 function pergunta(){
   marca(); ir('t4');
   $('qn').textContent=`${i+1} de ${PERG.length}`;
-  $('q').textContent=PERG[i]; $('q').style.opacity=0; $('bfim').style.visibility='hidden';
-  setTimeout(()=>{$('q').style.transition='opacity 1.2s';$('q').style.opacity=1},300);
-  setTimeout(()=>{gravar();$('bfim').style.visibility='visible'},3500);
+  $('q').textContent=PERG[i]; $('q').style.transition='none'; $('q').style.opacity=0; $('bfim').style.visibility='hidden';
+  setTimeout(()=>{$('q').style.transition='opacity 1s';$('q').style.opacity=1},100);
+  let n=3; $('vai').textContent='A gravação começa em 3…';
+  const iv=setInterval(()=>{n--; if(n>0){$('vai').textContent=`A gravação começa em ${n}…`}else{clearInterval(iv);$('vai').textContent='';gravar();$('bfim').style.visibility='visible'}},800);
 }
 function gravar(){
-  partes=[];
+  const arr=[]; partes=arr;
   const tipo=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
   rec=new MediaRecorder(stream,tipo?{mimeType:tipo,videoBitsPerSecond:3.5e6}:{});
-  rec.ondataavailable=e=>e.data.size&&partes.push(e.data);
+  rec.ondataavailable=e=>e.data.size&&arr.push(e.data);
   rec.start(1000); t0=Date.now(); $('rec').classList.add('on');
   tmI=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
 }
@@ -163,9 +168,13 @@ function terminei(){
 }
 function continuar(){ir('t4');$('q').textContent='Pode continuar. Estou ouvindo.';rec.resume&&rec.resume()}
 function proxima(){
-  rec.onstop=()=>{const c={n:i+1,blob:new Blob(partes,{type:rec.mimeType||'video/webm'})};clipes.push(c);enviar(c);i++;
-    if(i<PERG.length) respira(); else fim();};
-  clearInterval(tmI); $('rec').classList.remove('on'); rec.stop();
+  const n=i+1, r=rec, ps=partes;
+  clearInterval(tmI); $('rec').classList.remove('on');
+  const ultimo=(n>=PERG.length);
+  r.onstop=()=>{const c={n,blob:new Blob(ps,{type:r.mimeType||'video/webm'})};clipes.push(c);enviar(c);if(ultimo)fim();};
+  try{r.stop()}catch(e){}
+  i++;
+  if(!ultimo) respira(); else {ir('t6');mostra();}
 }
 const API='https://script.google.com/macros/s/AKfycbx4STaNeQoqY080CiE_3ecJDm7VNfzKzlFDKmUrR9zJWyWkn41OuoJ0N7yWSBC_eD2tcA/exec';
 let fila=[],ativos=0,feitos=0,falhas=[];
